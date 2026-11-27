@@ -1,15 +1,22 @@
 
 from pathlib import Path
+from decouple import config as env
 
 BASE_DIR = Path(__file__).resolve().parent
 
 
 class Config:
-    MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MB
+    MAX_CONTENT_LENGTH = 2 * 1024 * 1024
     UPLOAD_FOLDER = BASE_DIR / "uploads"
     ALLOWED_EXTENSIONS = {"csv"}
-    SECRET_KEY = "finance-tracker-secret-key"
-    SQLALCHEMY_DATABASE_URI = f"sqlite:///{BASE_DIR / 'finance_tracker.db'}"
+
+    # Load secret key from .env
+    SECRET_KEY = env("SECRET_KEY")
+
+    SQLALCHEMY_DATABASE_URI = (
+        f"sqlite:///{BASE_DIR / 'finance_tracker.db'}"
+    )
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
 

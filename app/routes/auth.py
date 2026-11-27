@@ -14,13 +14,14 @@ from werkzeug.security import (
     check_password_hash
 )
 
-from app.extensions import db
+from app.extensions import db, limiter
 from app.database import User
 
 auth_bp = Blueprint("auth", __name__)
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("transactions.list_transactions"))
@@ -66,6 +67,7 @@ def register():
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("transactions.list_transactions"))
@@ -91,6 +93,7 @@ def login():
 
 
 @auth_bp.route("/logout", methods=["POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def logout():
     logout_user()
     flash("You have been logged out.", "success")

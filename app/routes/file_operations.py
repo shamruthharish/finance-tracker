@@ -23,7 +23,7 @@ from flask import (
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 
-from app.extensions import db
+from app.extensions import db, limiter
 from app.database import TransactionDB, CategoryDB
 
 
@@ -113,6 +113,7 @@ def validate_csv_rows(rows):
 
 
 @file_bp.route("/import", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 @login_required
 def import_transactions():
 
@@ -220,6 +221,7 @@ def import_transactions():
 
 
 @file_bp.route("/import/confirm", methods=["POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 @login_required
 def confirm_import():
 

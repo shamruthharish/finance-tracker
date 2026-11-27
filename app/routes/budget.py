@@ -11,7 +11,7 @@ from flask import (
     flash,
 )
 
-from app.extensions import db
+from app.extensions import db, limiter
 from app.database import BudgetDB, CategoryDB
 from flask_login import login_required, current_user
 
@@ -38,6 +38,7 @@ def list_budgets():
 
 
 @budget_bp.route("/add", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 @login_required
 def add_budget():
     today_year=date.today().year

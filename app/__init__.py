@@ -2,7 +2,7 @@
 import os
 
 from flask import Flask, redirect, url_for
-from app.extensions import db, login_manager, csrf
+from app.extensions import db, login_manager, csrf, limiter
 
 
 def create_app(config_class=None):
@@ -29,6 +29,7 @@ def create_app(config_class=None):
             return None
 
     csrf.init_app(app)
+    limiter.init_app(app)
 
     # Import blueprints
     from app.routes.transactions import transactions_bp

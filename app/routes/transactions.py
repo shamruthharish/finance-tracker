@@ -13,7 +13,7 @@ from flask import (
 
 from flask_login import login_required, current_user
 from flask import render_template, request
-from app.extensions import db
+from app.extensions import db, limiter
 from sqlalchemy import or_
 
 from app import db
@@ -115,6 +115,7 @@ def list_transactions():
 
 
 @transactions_bp.route("/add", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 @login_required
 def add_transaction():
     categories = db.session.execute(
@@ -216,6 +217,7 @@ def add_transaction():
 
 
 @transactions_bp.route("/edit/<int:transaction_id>", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 @login_required
 def edit_transaction(transaction_id):
     transaction = db.session.execute(
@@ -326,6 +328,7 @@ def edit_transaction(transaction_id):
 
 
 @transactions_bp.route("/delete/<int:transaction_id>", methods=["POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 @login_required
 def delete_transaction(transaction_id):
     transaction = db.session.execute(
