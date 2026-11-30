@@ -34,6 +34,13 @@ class DevelopmentConfig(Config):
 class ProductionConfig(Config):
     DEBUG = False
 
+    SESSION_COOKIE_SECURE = env(
+        "SESSION_COOKIE_SECURE",
+        default=True,
+        cast=bool
+    )
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
 
 class TestingConfig(Config):
     TESTING = True

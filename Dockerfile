@@ -11,7 +11,17 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN mkdir -p /app/uploads
+# Create a dedicated non-root application user.
+RUN groupadd --system --gid 10001 appuser \
+    && useradd --system --uid 10001 \
+       --gid appuser \
+       --home-dir /app \
+       --shell /usr/sbin/nologin appuser \
+    && mkdir -p /app/uploads /data \
+    && chown -R appuser:appuser /app /data
+
+# Run the application without root privileges.
+USER appuser
 
 EXPOSE 5001
 

@@ -9,6 +9,7 @@ services:
     environment:
       DATABASE_URL: sqlite:////data/finance_tracker.db
       RATELIMIT_STORAGE_URI: redis://redis:6379/0
+      SESSION_COOKIE_SECURE: "false"
     volumes:
       - finance_data:/data
       - uploads_data:/app/uploads
