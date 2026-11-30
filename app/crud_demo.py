@@ -1,58 +1,77 @@
 
 from datetime import date
+
 from sqlalchemy import select
 
-from app.database import SessionLocal, TransactionDB, CategoryDB
+from app import create_app
+from app.extensions import db
+from app.database import User, TransactionDB, CategoryDB
 
 
-with SessionLocal() as session:
+app = create_app()
 
-    # Find the Food category
-    category = session.scalar(
-        select(CategoryDB).where(CategoryDB.name == "Food")
+with app.app_context():
+
+    username = input("Enter your existing Finance Tracker username: ").strip()
+
+    user = db.session.scalar(
+        select(User).where(User.username == username)
     )
 
-    # Create it only if it does not exist
-    if category is None:
-        category = CategoryDB(name="Food")
-        session.add(category)
-        session.flush()
+    if user is None:
+        print("User not found. Please register or enter a valid username.")
+    else:
 
-    # CREATE
-    transaction = TransactionDB(
-        amount=500,
-        category=category,
-        description="Day 8 CRUD Demo",
-        transaction_date=date.today(),
-        type="expense"
-    )
+        # Find the Food category
+        category = db.session.scalar(
+            select(CategoryDB).where(CategoryDB.name == "Food")
+        )
 
-    session.add(transaction)
-    session.commit()
+        # Create it only if it does not exist
+        if category is None:
+            category = CategoryDB(name="Food")
+            db.session.add(category)
+            db.session.flush()
 
-    demo_id = transaction.id
-    print("CREATE: Transaction added!", demo_id)
+        # CREATE
+        transaction = TransactionDB(
+            amount=500,
+            category=category,
+            user_id=user.id,
+            description="Day 8 CRUD Demo",
+            transaction_date=date.today(),
+            type="expense"
+        )
 
-    # READ
-    result = session.scalar(
-        select(TransactionDB).where(TransactionDB.id == demo_id)
-    )
+        db.session.add(transaction)
+        db.session.commit()
 
-    print(
-        "READ:",
-        result.description,
-        result.amount,
-        result.category.name
-    )
+        demo_id = transaction.id
+        print("CREATE: Transaction added!", demo_id)
 
-    # UPDATE
-    result.amount = 600
-    session.commit()
+        # READ
+        result = db.session.scalar(
+            select(TransactionDB).where(
+                TransactionDB.id == demo_id,
+                TransactionDB.user_id == user.id
+            )
+        )
 
-    print("UPDATE: New amount =", result.amount)
+        print(
+            "READ:",
+            result.description,
+            result.amount,
+            result.category.name
+        )
 
-    # DELETE only the demo transaction
-    session.delete(result)
-    session.commit()
+        # UPDATE
+        result.amount = 600
+        db.session.commit()
 
-    print("DELETE: Demo transaction removed!")
+        print("UPDATE: New amount =", result.amount)
+
+        # DELETE only the demo transaction
+        db.session.delete(result)
+        db.session.commit()
+
+        print("DELETE: Demo transaction removed!")

@@ -1,24 +1,26 @@
 
 from datetime import date
+from pathlib import Path
 
+import matplotlib.pyplot as plt
 from sqlalchemy import select, func
 
-from app.database import (
-    SessionLocal,
-    CategoryDB,
-    TransactionDB,
-)
+from app import create_app
+from app.extensions import db
+from app.database import User, CategoryDB, TransactionDB
 
 
-def category_summary(year=None, month=None, limit=3, session=None):
+def category_summary(
+    year=None,
+    month=None,
+    limit=3,
+    session=None,
+    user_id=None
+):
     """
     Return the highest-spending categories for a given month.
 
-    Result format:
-    [
-        {"category": "Shopping", "total": 750.0},
-        {"category": "Food", "total": 650.0}
-    ]
+    If user_id is supplied, only that user's expenses are included.
     """
 
     today = date.today()
@@ -51,34 +53,34 @@ def category_summary(year=None, month=None, limit=3, session=None):
         .where(TransactionDB.type == "expense")
         .where(TransactionDB.transaction_date >= start_date)
         .where(TransactionDB.transaction_date < end_date)
+    )
+
+    # Restrict results to one user when requested.
+    if user_id is None:
+        raise ValueError("A user_id is required for reporting.")
+
+    statement = statement.where(
+        TransactionDB.user_id == user_id
+    )
+
+    statement = (
+        statement
         .group_by(CategoryDB.id, CategoryDB.name)
         .order_by(func.sum(TransactionDB.amount).desc())
         .limit(limit)
     )
 
-    # Use an existing session if supplied, otherwise create one.
-    owns_session = session is None
+    active_session = session if session is not None else db.session
 
-    if owns_session:
-        session = SessionLocal()
+    rows = active_session.execute(statement).all()
 
-    try:
-        rows = session.execute(statement).all()
-
-        return [
-            {
-                "category": name,
-                "total": float(total)
-            }
-            for name, total in rows
-        ]
-
-    finally:
-        if owns_session:
-            session.close()
-
-import matplotlib.pyplot as plt
-from pathlib import Path
+    return [
+        {
+            "category": name,
+            "total": float(total)
+        }
+        for name, total in rows
+    ]
 
 
 def plot_category_summary(results):
@@ -92,7 +94,6 @@ def plot_category_summary(results):
     amounts = [item["total"] for item in results]
 
     plt.figure(figsize=(9, 5))
-
     plt.bar(categories, amounts)
 
     plt.title("Monthly Spending by Category")
@@ -125,18 +126,34 @@ def plot_category_summary(results):
 
 if __name__ == "__main__":
 
-    results = category_summary()
+    app = create_app()
 
-    print("\nMONTHLY SPENDING SUMMARY")
-    print("-" * 35)
+    with app.app_context():
 
-    if not results:
-        print("No expenses found for this month.")
+        username = input(
+            "Enter the Finance Tracker username: "
+        ).strip()
 
-    for item in results:
-        print(
-            f"{item['category']:<15} "
-            f"Rs. {item['total']:.2f}"
+        user = db.session.scalar(
+            select(User).where(User.username == username)
         )
 
-    plot_category_summary(results)
+        if user is None:
+            print("User not found.")
+            raise SystemExit(1)
+
+        results = category_summary(user_id=user.id)
+
+        print("\nMONTHLY SPENDING SUMMARY")
+        print("-" * 35)
+
+        if not results:
+            print("No expenses found for this month.")
+
+        for item in results:
+            print(
+                f"{item['category']:<15} "
+                f"Rs. {item['total']:.2f}"
+            )
+
+        plot_category_summary(results)

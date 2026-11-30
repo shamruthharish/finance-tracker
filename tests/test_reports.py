@@ -100,7 +100,8 @@ def test_category_summary_sorted(test_session):
     result = category_summary(
         year=2026,
         month=11,
-        session=test_session
+        session=test_session,
+        user_id=1
     )
 
     assert result == [
@@ -115,7 +116,8 @@ def test_category_summary_excludes_income(test_session):
     result = category_summary(
         year=2026,
         month=11,
-        session=test_session
+        session=test_session,
+        user_id=1
     )
 
     categories = [item["category"] for item in result]
@@ -128,7 +130,8 @@ def test_category_summary_excludes_other_month(test_session):
     result = category_summary(
         year=2026,
         month=11,
-        session=test_session
+        session=test_session,
+        user_id=1
     )
 
     assert all(
@@ -143,11 +146,13 @@ def test_category_summary_limit(test_session):
         year=2026,
         month=11,
         limit=2,
-        session=test_session
+        session=test_session,
+        user_id=1
     )
 
     assert len(result) == 2
     assert result[0]["category"] == "Shopping"
+
 
 
 def test_category_summary_invalid_month(test_session):
@@ -167,5 +172,63 @@ def test_category_summary_invalid_limit(test_session):
             year=2026,
             month=11,
             limit=0,
+            session=test_session
+        )
+
+def test_category_summary_filters_by_user(test_session):
+
+    # Create a second user
+    second_user = User(
+        username="seconduser",
+        email="second@example.com",
+        password_hash=generate_password_hash("TestPassword456")
+    )
+
+    test_session.add(second_user)
+    test_session.commit()
+
+    # Add an expense belonging to the second user
+    food = test_session.query(CategoryDB).filter_by(
+        name="Food"
+    ).first()
+
+    second_transaction = TransactionDB(
+        user_id=second_user.id,
+        amount=5000,
+        category=food,
+        description="Second user's expense",
+        transaction_date=date(2026, 11, 16),
+        type="expense"
+    )
+
+    test_session.add(second_transaction)
+    test_session.commit()
+
+    # Generate report for the original user
+    first_user = test_session.query(User).filter_by(
+        username="reportuser"
+    ).first()
+
+    result = category_summary(
+        year=2026,
+        month=11,
+        session=test_session,
+        user_id=first_user.id
+    )
+
+    # The second user's 5000 expense must not appear
+    assert result == [
+        {"category": "Shopping", "total": 750.0},
+        {"category": "Food", "total": 650.0},
+        {"category": "Travel", "total": 300.0}
+    ]
+def test_category_summary_requires_user_id(test_session):
+    with pytest.raises(
+        ValueError,
+        match="A user_id is required"
+    ):
+        category_summary(
+            year=2026,
+            month=11,
             session=test_session
         )

@@ -4,35 +4,49 @@ from datetime import date
 
 from sqlalchemy import select
 
-from app.database import SessionLocal, TransactionDB, CategoryDB
+from app import create_app
+from app.extensions import db
+from app.database import User, TransactionDB, CategoryDB
 
 
-def migrate_csv(csv_path):
-    imported = 0
-    duplicates = 0
-    skipped = 0
+def migrate_csv(csv_path, username):
+    app = create_app()
 
-    with SessionLocal() as session:
+    with app.app_context():
 
-        # Load existing categories into a dictionary
+        user = db.session.scalar(
+            select(User).where(User.username == username)
+        )
+
+        if user is None:
+            print("User not found. Please enter a valid username.")
+            return
+
+        imported = 0
+        duplicates = 0
+        skipped = 0
+
+        # Load existing categories
         categories = {
             category.name: category
-            for category in session.scalars(
+            for category in db.session.scalars(
                 select(CategoryDB)
             ).all()
         }
 
-        # Collect existing transactions to prevent duplicates
+        # Check existing transactions belonging to this user
         existing_records = {
             (
-                item.amount,
+                float(item.amount),
                 item.category.name,
                 item.description,
                 item.transaction_date,
                 item.type
             )
-            for item in session.scalars(
-                select(TransactionDB)
+            for item in db.session.scalars(
+                select(TransactionDB).where(
+                    TransactionDB.user_id == user.id
+                )
             ).all()
         }
 
@@ -47,7 +61,6 @@ def migrate_csv(csv_path):
                     transaction_date = date.fromisoformat(row["date"])
                     transaction_type = row["type"].strip()
 
-                    # Validate transaction
                     if (
                         amount <= 0
                         or not category_name
@@ -64,42 +77,42 @@ def migrate_csv(csv_path):
                         transaction_type
                     )
 
-                    # Skip existing transactions
                     if record in existing_records:
                         duplicates += 1
                         continue
 
-                    # Find or create the category
                     category = categories.get(category_name)
 
                     if category is None:
                         category = CategoryDB(name=category_name)
-                        session.add(category)
+                        db.session.add(category)
+                        db.session.flush()
                         categories[category_name] = category
 
-                    # Create transaction using CategoryDB relationship
                     transaction = TransactionDB(
                         amount=amount,
                         category=category,
+                        user_id=user.id,
                         description=description,
                         transaction_date=transaction_date,
                         type=transaction_type
                     )
 
-                    session.add(transaction)
+                    db.session.add(transaction)
                     existing_records.add(record)
                     imported += 1
 
                 except (ValueError, TypeError, KeyError, AttributeError):
                     skipped += 1
 
-        session.commit()
+        db.session.commit()
 
-    print("CSV Migration Completed!")
-    print("Imported:", imported)
-    print("Duplicates:", duplicates)
-    print("Skipped:", skipped)
+        print("CSV Migration Completed!")
+        print("Imported:", imported)
+        print("Duplicates:", duplicates)
+        print("Skipped:", skipped)
 
 
 if __name__ == "__main__":
-    migrate_csv("transactions_import.csv")
+    username = input("Enter the Finance Tracker username: ").strip()
+    migrate_csv("transactions_import.csv", username)

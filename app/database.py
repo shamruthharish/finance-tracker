@@ -1,45 +1,22 @@
-
-from pathlib import Path
 from datetime import date
-from sqlalchemy import event
+
 from flask_login import UserMixin
 
 from sqlalchemy import (
-    create_engine,
+    String,
     Integer,
     Float,
-    String,
     Date,
     ForeignKey,
     UniqueConstraint,
+    Numeric,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
     mapped_column,
     relationship,
-    sessionmaker,
 )
-
-
-# Database location
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "finance_tracker.db"
-
-DATABASE_URL = f"sqlite:///{DB_PATH}"
-
-
-# Create database engine
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
-@event.listens_for(engine, "connect")
-def enable_foreign_keys(dbapi_connection, connection_record):
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
-
 
 # Base class
 class Base(DeclarativeBase):
@@ -189,10 +166,3 @@ class BudgetDB(Base):
             name="unique_user_category_month_budget"
         ),
     )
-
-# Session factory
-SessionLocal = sessionmaker(
-    bind=engine,
-    autoflush=False,
-    autocommit=False
-)

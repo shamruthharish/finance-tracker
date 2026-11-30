@@ -1,72 +1,84 @@
 
-from app.database import (
-    SessionLocal,
-    CategoryDB,
-    BudgetDB,
-)
+from sqlalchemy import select
+
+from app import create_app
+from app.extensions import db
+from app.database import User, CategoryDB, BudgetDB
 
 
-def seed_data():
-    session = SessionLocal()
+def seed_data(username):
+    app = create_app()
 
-    try:
-        # Sample categories
-        category_names = [
-            "Food",
-            "Travel",
-            "Shopping",
-            "Entertainment",
-        ]
+    with app.app_context():
 
-        for name in category_names:
-            category = session.query(CategoryDB).filter_by(
-                name=name
-            ).first()
+        user = db.session.scalar(
+            select(User).where(User.username == username)
+        )
 
-            if category is None:
-                session.add(CategoryDB(name=name))
+        if user is None:
+            print("User not found. Please enter a valid username.")
+            return
 
-        session.flush()
+        try:
+            # Sample categories
+            category_names = [
+                "Food",
+                "Travel",
+                "Shopping",
+                "Entertainment",
+            ]
 
-        # Sample monthly budgets
-        sample_budgets = {
-            "Food": 1000,
-            "Travel": 2000,
-            "Shopping": 1500,
-            "Entertainment": 800,
-        }
+            for name in category_names:
+                category = db.session.scalar(
+                    select(CategoryDB).where(CategoryDB.name == name)
+                )
 
-        for name, limit in sample_budgets.items():
-            category = session.query(CategoryDB).filter_by(
-                name=name
-            ).first()
+                if category is None:
+                    db.session.add(CategoryDB(name=name))
 
-            existing_budget = session.query(BudgetDB).filter_by(
-                category_id=category.id,
-                month=11,
-                year=2026,
-            ).first()
+            db.session.flush()
 
-            if existing_budget is None:
-                session.add(
-                    BudgetDB(
-                        category_id=category.id,
-                        month=11,
-                        year=2026,
-                        limit_amount=limit,
+            # Sample monthly budgets
+            sample_budgets = {
+                "Food": 1000,
+                "Travel": 2000,
+                "Shopping": 1500,
+                "Entertainment": 800,
+            }
+
+            for name, limit in sample_budgets.items():
+                category = db.session.scalar(
+                    select(CategoryDB).where(CategoryDB.name == name)
+                )
+
+                existing_budget = db.session.scalar(
+                    select(BudgetDB).where(
+                        BudgetDB.category_id == category.id,
+                        BudgetDB.user_id == user.id,
+                        BudgetDB.month == 11,
+                        BudgetDB.year == 2026,
                     )
                 )
 
-        session.commit()
-        print("Seed data inserted successfully!")
+                if existing_budget is None:
+                    db.session.add(
+                        BudgetDB(
+                            category_id=category.id,
+                            user_id=user.id,
+                            month=11,
+                            year=2026,
+                            limit_amount=limit,
+                        )
+                    )
 
-    except Exception:
-        session.rollback()
-        raise
+            db.session.commit()
+            print("Seed data inserted successfully!")
 
-    finally:
-        session.close()
+        except Exception:
+            db.session.rollback()
+            raise
 
 
 if __name__ == "__main__":
-    seed_data()
+    username = input("Enter the Finance Tracker username: ").strip()
+    seed_data(username)
