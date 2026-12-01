@@ -1,0 +1,56 @@
+digraph FinanceTracker {
+    graph [
+        label="FINANCE TRACKER - SYSTEM ARCHITECTURE",
+        labelloc=t,
+        fontsize=22,
+        rankdir=TB,
+        bgcolor="white",
+        nodesep=0.5,
+        ranksep=0.7,
+        pad=0.3
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Arial",
+        fontsize=12,
+        margin=0.2
+    ];
+
+    edge [
+        color="#555555",
+        arrowsize=0.8
+    ];
+
+    user [label="USER BROWSER", fillcolor="#dae8fc"];
+
+    entry [label="ENTRY POINTS\nrun.py - Development\nwsgi.py - Production",
+           fillcolor="#e1d5e7"];
+
+    app [label="FLASK APPLICATION FACTORY\ncreate_app()\nConfiguration and Extension Initialization",
+         fillcolor="#d5e8d4"];
+
+    routes [label="FLASK BLUEPRINTS / ROUTES\n\nAuthentication\nDashboard\nTransactions\nBudgets\nFile Operations - CSV Import / Export / PDF\nAPI Health Check",
+            fillcolor="#fff2cc"];
+
+    extensions [label="FLASK EXTENSIONS\nFlask-SQLAlchemy\nFlask-Login\nFlask-WTF / CSRF\nFlask-Limiter",
+                fillcolor="#f8cecc"];
+
+    database [label="DATABASE LAYER\nSQLite + SQLAlchemy ORM\n\nUser\nCategory\nTransaction\nBudget",
+              fillcolor="#d5e8d4"];
+
+    scheduler [label="BACKGROUND SCHEDULER\nAPScheduler\n\nDaily Budget Summary\nMonthly Budget Alert Simulation",
+               fillcolor="#ffe6cc"];
+
+    external [label="EXTERNAL SERVICES\nNo live external API or email provider\ncurrently shown in reviewed code",
+              fillcolor="#eeeeee"];
+
+    user -> entry -> app;
+    app -> routes;
+    app -> extensions;
+    routes -> database;
+    extensions -> database;
+    app -> scheduler;
+    scheduler -> external;
+}
