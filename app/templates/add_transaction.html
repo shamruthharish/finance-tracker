@@ -16,9 +16,8 @@
 {% else %}
 
 <form method="POST" action="{{ url_for('transactions.add_transaction') }}">
-    <input type="hidden"
-       name="csrf_token"
-       value="{{ csrf_token() }}">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div>
         <label for="amount">Amount</label><br>
@@ -37,7 +36,6 @@
 
     <div>
         <label for="category_id">Category</label><br>
-
         <select id="category_id" name="category_id" required>
             <option value="">Select Category</option>
 
@@ -51,7 +49,6 @@
                     {{ category.name }}
                 </option>
             {% endfor %}
-
         </select>
     </div>
 
@@ -86,7 +83,6 @@
 
     <div>
         <label for="type">Transaction Type</label><br>
-
         <select id="type" name="type" required>
             <option value="">Select Type</option>
 
@@ -104,9 +100,85 @@
 
     <br>
 
+    <hr>
+
+    <h3>Recurring Transaction</h3>
+
+    <div>
+        <input
+            type="checkbox"
+            id="is_recurring"
+            name="is_recurring"
+            {% if form_data.get('is_recurring') == 'on' %}checked{% endif %}
+        >
+        <label for="is_recurring">
+            Make this a recurring transaction
+        </label>
+    </div>
+
+    <br>
+
+    <div id="recurring_options" style="display: none;">
+
+        <div>
+            <label for="frequency">Repeat Frequency</label><br>
+
+            <select id="frequency" name="frequency">
+                <option value="">Select Frequency</option>
+
+                <option value="daily"
+                    {% if form_data.get('frequency') == 'daily' %}selected{% endif %}>
+                    Daily
+                </option>
+
+                <option value="weekly"
+                    {% if form_data.get('frequency') == 'weekly' %}selected{% endif %}>
+                    Weekly
+                </option>
+
+                <option value="monthly"
+                    {% if form_data.get('frequency') == 'monthly' %}selected{% endif %}>
+                    Monthly
+                </option>
+            </select>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="end_date">End Date (Optional)</label><br>
+            <input
+                type="date"
+                id="end_date"
+                name="end_date"
+                value="{{ form_data.get('end_date', '') }}"
+            >
+        </div>
+
+    </div>
+
+    <br>
+
     <button type="submit">Save Transaction</button>
 
 </form>
+
+<script>
+    const recurringCheckbox = document.getElementById("is_recurring");
+    const recurringOptions = document.getElementById("recurring_options");
+    const frequencySelect = document.getElementById("frequency");
+
+    function toggleRecurringOptions() {
+        recurringOptions.style.display =
+            recurringCheckbox.checked ? "block" : "none";
+
+        frequencySelect.required = recurringCheckbox.checked;
+    }
+
+    recurringCheckbox.addEventListener("change", toggleRecurringOptions);
+
+    toggleRecurringOptions();
+</script>
 
 {% endif %}
 
@@ -117,4 +189,3 @@
 </a>
 
 {% endblock %}
-

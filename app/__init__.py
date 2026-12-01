@@ -1,4 +1,3 @@
-
 import os
 
 from flask import Flask, redirect, url_for
@@ -75,7 +74,7 @@ def create_app(config_class=None):
     )
 
     if should_start_scheduler:
-        start_scheduler()
+        start_scheduler(app)
 
         app.logger.info("Background scheduler initialized.")
 

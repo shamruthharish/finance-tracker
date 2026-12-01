@@ -9,15 +9,18 @@ from flask import (
     redirect,
     url_for,
     abort,
+    current_app,
 )
 
 from flask_login import login_required, current_user
-from flask import render_template, request
 from app.extensions import db, limiter
 from sqlalchemy import or_
 
-from app import db
-from app.database import TransactionDB, CategoryDB
+from app.database import (
+    TransactionDB,
+    CategoryDB,
+    RecurringTransaction,
+)
 
 
 transactions_bp = Blueprint("transactions", __name__)
@@ -114,9 +117,10 @@ def list_transactions():
     )
 
 
+
 @transactions_bp.route("/add", methods=["GET", "POST"])
-@limiter.limit("10 per minute", methods=["POST"])
 @login_required
+@limiter.limit("10 per minute", methods=["POST"])
 def add_transaction():
     categories = db.session.execute(
         db.select(CategoryDB).order_by(CategoryDB.name)
@@ -129,6 +133,10 @@ def add_transaction():
         date_text = request.form.get("transaction_date", "").strip()
         transaction_type = request.form.get("type", "").strip().lower()
 
+        is_recurring = request.form.get("is_recurring") == "on"
+        frequency = request.form.get("frequency", "").strip().lower()
+        end_date_text = request.form.get("end_date", "").strip()
+
         error = None
 
         # Validate amount
@@ -138,7 +146,7 @@ def add_transaction():
             if not math.isfinite(amount) or amount <= 0:
                 error = "Amount must be a valid number greater than zero."
 
-        except ValueError:
+        except (ValueError, TypeError):
             error = "Please enter a valid amount."
 
         # Validate category
@@ -152,7 +160,7 @@ def add_transaction():
                 if category is None:
                     error = "Please select a valid category."
 
-            except ValueError:
+            except (ValueError, TypeError):
                 error = "Please select a valid category."
 
         # Validate description
@@ -167,12 +175,29 @@ def add_transaction():
         if not error:
             try:
                 transaction_date = date.fromisoformat(date_text)
-            except ValueError:
+            except (ValueError, TypeError):
                 error = "Please enter a valid date."
 
         # Validate transaction type
         if not error and transaction_type not in ("income", "expense"):
             error = "Please select income or expense."
+
+        # Validate recurring schedule
+        end_date = None
+
+        if not error and is_recurring:
+            if frequency not in ("daily", "weekly", "monthly"):
+                error = "Please select a valid recurring frequency."
+
+            elif end_date_text:
+                try:
+                    end_date = date.fromisoformat(end_date_text)
+
+                    if end_date < transaction_date:
+                        error = "End date cannot be before the start date."
+
+                except ValueError:
+                    error = "Please enter a valid end date."
 
         if error:
             return render_template(
@@ -182,21 +207,71 @@ def add_transaction():
                 form_data=request.form
             )
 
-        # Save transaction
-        transaction = TransactionDB(
-            user_id=current_user.id,
-            amount=amount,
-            category_id=category.id,
-            description=description,
-            transaction_date=transaction_date,
-            type=transaction_type
-        )
-
         try:
-            db.session.add(transaction)
+            if is_recurring:
+                # Create recurring schedule.
+                schedule = RecurringTransaction(
+                    user_id=current_user.id,
+                    category_id=category.id,
+                    amount=amount,
+                    description=description,
+                    type=transaction_type,
+                    frequency=frequency,
+                    start_date=transaction_date,
+                    next_run_date=transaction_date,
+                    end_date=end_date,
+                    is_active=True
+                )
+
+                db.session.add(schedule)
+                db.session.flush()
+
+                # Save the first transaction immediately if it is due.
+                if transaction_date <= date.today():
+                    first_transaction = TransactionDB(
+                        user_id=current_user.id,
+                        amount=amount,
+                        category_id=category.id,
+                        description=description,
+                        transaction_date=transaction_date,
+                        type=transaction_type,
+                        recurring_transaction_id=schedule.id
+                    )
+
+                    db.session.add(first_transaction)
+
+                    # Advance the schedule to its next occurrence.
+                    from app.tasks.recurring import calculate_next_run_date
+
+                    schedule.next_run_date = calculate_next_run_date(
+                        transaction_date,
+                        frequency,
+                        transaction_date.day
+                    )
+
+                    # If this was a one-time schedule, deactivate it.
+                    if end_date and schedule.next_run_date > end_date:
+                        schedule.is_active = False
+
+            else:
+                # Save a normal transaction.
+                transaction = TransactionDB(
+                    user_id=current_user.id,
+                    amount=amount,
+                    category_id=category.id,
+                    description=description,
+                    transaction_date=transaction_date,
+                    type=transaction_type
+                )
+
+                db.session.add(transaction)
+
             db.session.commit()
 
         except Exception:
+            current_app.logger.exception(
+                "Failed to save transaction or recurring schedule."
+            )
             db.session.rollback()
 
             return render_template(
@@ -214,7 +289,6 @@ def add_transaction():
         error=None,
         form_data={}
     )
-
 
 @transactions_bp.route("/edit/<int:transaction_id>", methods=["GET", "POST"])
 @limiter.limit("10 per minute", methods=["POST"])

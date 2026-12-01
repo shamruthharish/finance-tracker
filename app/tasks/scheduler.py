@@ -9,7 +9,6 @@ scheduler = BackgroundScheduler(timezone="Asia/Kolkata")
 
 
 def daily_budget_summary():
-    """Print a daily budget summary to the console."""
     print("\n========== DAILY BUDGET SUMMARY ==========")
     print(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("Budget summary job executed successfully.")
@@ -17,7 +16,6 @@ def daily_budget_summary():
 
 
 def monthly_budget_alert():
-    """Simulate sending a monthly budget alert email."""
     print("\n========== SIMULATED BUDGET ALERT EMAIL ==========")
     print("To: user@example.com")
     print("Subject: Monthly Budget Alert")
@@ -26,9 +24,21 @@ def monthly_budget_alert():
     print("=================================================\n")
 
 
-def start_scheduler():
-    """Start background jobs if the scheduler is not running."""
+def run_recurring_transactions(app):
+    """Process due recurring transactions inside Flask app context."""
 
+    with app.app_context():
+        from app.tasks.recurring import process_due_recurring_transactions
+
+        created_count = process_due_recurring_transactions()
+
+        logger.info(
+            "Recurring transaction job completed. Created: %s",
+            created_count
+        )
+
+
+def start_scheduler(app):
     if scheduler.running:
         return
 
@@ -38,7 +48,7 @@ def start_scheduler():
         hour=9,
         minute=0,
         id="daily_budget_summary",
-        replace_existing=True,
+        replace_existing=True
     )
 
     scheduler.add_job(
@@ -48,12 +58,23 @@ def start_scheduler():
         hour=9,
         minute=5,
         id="monthly_budget_alert",
-        replace_existing=True,
+        replace_existing=True
+    )
+
+    scheduler.add_job(
+        run_recurring_transactions,
+        trigger="cron",
+        hour=9,
+        minute=10,
+        args=[app],
+        id="recurring_transactions",
+        replace_existing=True
     )
 
     scheduler.start()
-    
+
     logger.info("Background scheduler started.")
+
     for job in scheduler.get_jobs():
         logger.info(
             "Scheduled job: %s | Next run: %s",

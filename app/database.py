@@ -1,10 +1,12 @@
-from datetime import date
+from datetime import date, datetime, timezone
 
 from flask_login import UserMixin
 
 from sqlalchemy import (
     String,
     Integer,
+    Boolean,
+    DateTime,
     Float,
     Date,
     ForeignKey,
@@ -49,6 +51,10 @@ class User(UserMixin, Base):
         back_populates="user"
     )
 
+    recurring_transactions: Mapped[list["RecurringTransaction"]] = relationship(
+        back_populates="user"
+    )
+
 
 
 # Category database model
@@ -80,6 +86,12 @@ class CategoryDB(Base):
     passive_deletes=True
 )
 
+    recurring_transactions: Mapped[list["RecurringTransaction"]] = relationship(
+        back_populates="category",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+
 
 # Transaction database model
 class TransactionDB(Base):
@@ -92,8 +104,9 @@ class TransactionDB(Base):
         autoincrement=True
     )
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
+    ForeignKey("users.id", ondelete="CASCADE"),
+    nullable=False,
+    index=True
     )
 
     amount: Mapped[float] = mapped_column(Float)
@@ -108,6 +121,16 @@ class TransactionDB(Base):
     transaction_date: Mapped[date] = mapped_column(Date)
 
     type: Mapped[str] = mapped_column(String(20))
+
+    recurring_transaction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("recurring_transactions.id", ondelete="SET NULL"),
+        nullable=True
+    )
+
+    recurring_transaction: Mapped["RecurringTransaction | None"] = relationship(
+        back_populates="transactions"
+    )
+
     user: Mapped["User"] = relationship(
         back_populates="transactions"
     )
@@ -115,6 +138,58 @@ class TransactionDB(Base):
     category: Mapped["CategoryDB"] = relationship(
         back_populates="transactions"
     )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "recurring_transaction_id",
+            "transaction_date",
+            name="uq_recurring_transaction_date"
+        ),
+    )
+
+
+class RecurringTransaction(Base):
+    __tablename__ = "recurring_transactions"
+
+    id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, autoincrement=True
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+
+    category_id: Mapped[int] = mapped_column(
+        ForeignKey("categories.id", ondelete="CASCADE"), nullable=False
+    )
+
+    amount: Mapped[float] = mapped_column(Float, nullable=False)
+    description: Mapped[str] = mapped_column(String(255), nullable=False)
+    type: Mapped[str] = mapped_column(String(20), nullable=False)
+    frequency: Mapped[str] = mapped_column(String(20), nullable=False)
+    start_date: Mapped[date] = mapped_column(Date, nullable=False)
+    next_run_date: Mapped[date] = mapped_column(Date, nullable=False)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    user: Mapped["User"] = relationship(
+        back_populates="recurring_transactions"
+    )
+
+    category: Mapped["CategoryDB"] = relationship(
+        back_populates="recurring_transactions"
+    )
+
+    transactions: Mapped[list["TransactionDB"]] = relationship(
+        back_populates="recurring_transaction", passive_deletes=True
+    )
+
+
 # Budget database model
 class BudgetDB(Base):
 
@@ -126,8 +201,9 @@ class BudgetDB(Base):
         autoincrement=True
     )
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
+    ForeignKey("users.id", ondelete="CASCADE"),
+    nullable=False,
+    index=True
     )
 
     category_id: Mapped[int] = mapped_column(
