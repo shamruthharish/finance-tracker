@@ -1,7 +1,7 @@
 import os
 
 from flask import Flask, redirect, url_for
-from app.extensions import db, login_manager, csrf, limiter
+from app.extensions import db, login_manager, csrf, limiter, migrate
 
 
 def create_app(config_class=None):
@@ -16,6 +16,7 @@ def create_app(config_class=None):
 
     # Initialize extensions
     db.init_app(app)
+    migrate.init_app(app, db)
     login_manager.init_app(app)
 
     from app.database import User

@@ -1,28 +1,42 @@
+
 import os
 
-from app.database import Base
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool
+
 from alembic import context
+from flask import current_app
+from sqlalchemy import
+
+from app.database import Base
 
 config = context.config
 
-# Use the same database URL as the Flask application.
-database_url = os.environ.get("DATABASE_URL")
-
-if database_url:
-    config.set_main_option(
-        "sqlalchemy.url",
-        database_url.replace("%", "%%")
-    )
-
-if config.config_file_name is not None:
+# Load logging configuration only when the file exists.
+if (
+    config.config_file_name is not None
+    and os.path.exists(config.config_file_name)
+):
     fileConfig(config.config_file_name)
+
+
+# Use the Flask application's database configuration.
+def get_engine():
+    return current_app.extensions["migrate"].db.engine
+
+
+def get_engine_url():
+    return str(get_engine().url).replace("%", "%%")
+
+
+config.set_main_option(
+    "sqlalchemy.url",
+    get_engine_url()
+)
 
 target_metadata = Base.metadata
 
 
-def run_migrations_offline() -> None:
+def run_migrations_offline():
     url = config.get_main_option("sqlalchemy.url")
 
     context.configure(
@@ -36,17 +50,13 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+def run_migrations_online():
+    connectable = get_engine()
 
     with connectable.connect() as connection:
         context.configure(
             connection=connection,
-            target_metadata=target_metadata
+            target_metadata=target_metadata,
         )
 
         with context.begin_transaction():
