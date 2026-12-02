@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone
-
+from decimal import Decimal
 from flask_login import UserMixin
 
 from sqlalchemy import (
@@ -24,7 +24,6 @@ from sqlalchemy.orm import (
 class Base(DeclarativeBase):
     pass
 
-
 class User(UserMixin, Base):
     __tablename__ = "users"
 
@@ -43,6 +42,7 @@ class User(UserMixin, Base):
     password_hash: Mapped[str] = mapped_column(
         String(255), nullable=False
     )
+
     transactions: Mapped[list["TransactionDB"]] = relationship(
         back_populates="user"
     )
@@ -55,7 +55,10 @@ class User(UserMixin, Base):
         back_populates="user"
     )
 
-
+    savings_goals: Mapped[list["SavingsGoal"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
 
 # Category database model
 class CategoryDB(Base):
@@ -125,6 +128,16 @@ class TransactionDB(Base):
     recurring_transaction_id: Mapped[int | None] = mapped_column(
         ForeignKey("recurring_transactions.id", ondelete="SET NULL"),
         nullable=True
+    )
+
+    savings_goal_id: Mapped[int | None] = mapped_column(
+        ForeignKey("savings_goals.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
+    savings_goal: Mapped["SavingsGoal | None"] = relationship(
+        back_populates="transactions"
     )
 
     recurring_transaction: Mapped["RecurringTransaction | None"] = relationship(
@@ -241,4 +254,50 @@ class BudgetDB(Base):
             "year",
             name="unique_user_category_month_budget"
         ),
+    )
+# Savings Goal database model
+class SavingsGoal(Base):
+
+    __tablename__ = "savings_goals"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    target: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False
+    )
+
+    current: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False,
+        default=Decimal("0.00")
+    )
+
+    deadline: Mapped[date] = mapped_column(
+        Date,
+        nullable=False
+    )
+
+    user: Mapped["User"] = relationship(
+        back_populates="savings_goals"
+    )
+
+    transactions: Mapped[list["TransactionDB"]] = relationship(
+        back_populates="savings_goal",
+        passive_deletes=True
     )

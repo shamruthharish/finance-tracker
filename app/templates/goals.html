@@ -1,0 +1,158 @@
+
+{% extends "base.html" %}
+
+{% block title %}Savings Goals - Finance Tracker{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">My Savings Goals</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4 class="mb-3">Create a New Goal</h4>
+
+            <form method="POST" action="{{ url_for('goals.add_goal') }}">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="mb-3">
+                    <label class="form-label">Goal Name</label>
+                    <input
+                        type="text"
+                        name="name"
+                        class="form-control"
+                        maxlength="100"
+                        placeholder="Example: Laptop Fund"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Target Amount (₹)</label>
+                    <input
+                        type="number"
+                        name="target"
+                        class="form-control"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="50000"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Deadline</label>
+                    <input
+                        type="date"
+                        name="deadline"
+                        class="form-control"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Create Goal
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <h4 class="mb-3">Your Goals</h4>
+
+    {% if goals %}
+
+        <div class="row">
+
+            {% for goal in goals %}
+
+                {% set progress = (goal.current / goal.target * 100)|round(1) %}
+                {% set progress = [progress, 100]|min %}
+
+                <div class="col-md-6 mb-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                {{ goal.name }}
+                            </h5>
+
+                            <p class="mb-1">
+                                Saved: ₹{{ "%.2f"|format(goal.current) }}
+                            </p>
+
+                            <p class="mb-2">
+                                Target: ₹{{ "%.2f"|format(goal.target) }}
+                            </p>
+
+                            <div class="progress mb-2" style="height: 20px;">
+
+                                <div
+                                    class="progress-bar
+                                    {% if goal.current >= goal.target %}
+                                        bg-success
+                                    {% else %}
+                                        bg-primary
+                                    {% endif %}"
+                                    role="progressbar"
+                                    style="width: {{ progress }}%;"
+                                    aria-valuenow="{{ progress }}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                >
+                                    {{ progress }}%
+                                </div>
+
+                            </div>
+
+                            <p class="text-muted mb-2">
+                                Deadline: {{ goal.deadline.strftime("%d %b %Y") }}
+                            </p>
+
+                            {% if goal.current >= goal.target %}
+
+                                <span class="badge bg-success">
+                                    Goal Achieved!
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-info text-dark">
+                                    In Progress
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            You haven't created any savings goals yet.
+            Create your first goal above!
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+

@@ -5,7 +5,6 @@ from logging.config import fileConfig
 
 from alembic import context
 from flask import current_app
-from sqlalchemy import
 
 from app.database import Base
 

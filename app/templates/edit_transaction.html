@@ -12,14 +12,18 @@
 {% endif %}
 
 <form method="POST">
-    <input type="hidden"
-       name="csrf_token"
-       value="{{ csrf_token() }}">
+
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+    >
 
     <div>
-        <label>Amount</label><br>
+        <label for="amount">Amount</label><br>
         <input
             type="number"
+            id="amount"
             name="amount"
             step="0.01"
             min="0.01"
@@ -31,8 +35,8 @@
     <br>
 
     <div>
-        <label>Category</label><br>
-        <select name="category_id" required>
+        <label for="category_id">Category</label><br>
+        <select id="category_id" name="category_id" required>
             {% for category in categories %}
                 <option
                     value="{{ category.id }}"
@@ -49,9 +53,10 @@
     <br>
 
     <div>
-        <label>Description</label><br>
+        <label for="description">Description</label><br>
         <input
             type="text"
+            id="description"
             name="description"
             maxlength="255"
             required
@@ -62,9 +67,10 @@
     <br>
 
     <div>
-        <label>Date</label><br>
+        <label for="transaction_date">Date</label><br>
         <input
             type="date"
+            id="transaction_date"
             name="transaction_date"
             required
             value="{{ form_data.get('transaction_date', '') }}"
@@ -74,8 +80,8 @@
     <br>
 
     <div>
-        <label>Type</label><br>
-        <select name="type" required>
+        <label for="type">Transaction Type</label><br>
+        <select id="type" name="type" required>
             <option value="income"
                 {% if form_data.get('type') == 'income' %}selected{% endif %}>
                 Income
@@ -86,6 +92,31 @@
                 Expense
             </option>
         </select>
+    </div>
+
+    <br>
+
+    <div>
+        <label for="savings_goal_id">Savings Goal (Optional)</label><br>
+
+        <select id="savings_goal_id" name="savings_goal_id">
+            <option value="">No Savings Goal</option>
+
+            {% for goal in goals %}
+                <option
+                    value="{{ goal.id }}"
+                    {% if form_data.get('savings_goal_id', '')|string == goal.id|string %}
+                        selected
+                    {% endif %}
+                >
+                    {{ goal.name }} - ₹{{ "%.2f"|format(goal.target) }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <small>
+            Only income transactions can contribute to savings goals.
+        </small>
     </div>
 
     <br>

@@ -1,5 +1,5 @@
 import os
-
+from app.routes.goals import goals_bp
 from flask import Flask, redirect, url_for
 from app.extensions import db, login_manager, csrf, limiter, migrate
 
@@ -41,7 +41,10 @@ def create_app(config_class=None):
 
     # Register blueprints
     app.register_blueprint(dashboard_bp)
-
+    app.register_blueprint(
+        goals_bp,
+        url_prefix="/goals"
+    )
     app.register_blueprint(
         transactions_bp,
         url_prefix="/transactions"
