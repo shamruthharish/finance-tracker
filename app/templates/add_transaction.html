@@ -100,6 +100,31 @@
 
     <br>
 
+    <div>
+        <label for="savings_goal_id">Savings Goal (Optional)</label><br>
+
+        <select id="savings_goal_id" name="savings_goal_id">
+            <option value="">No Savings Goal</option>
+
+            {% for goal in goals %}
+                <option
+                    value="{{ goal.id }}"
+                    {% if form_data.get('savings_goal_id', '')|string == goal.id|string %}
+                        selected
+                    {% endif %}
+                >
+                    {{ goal.name }} - ₹{{ "%.2f"|format(goal.target) }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <small>
+            Select a goal to record this income as a savings contribution.
+        </small>
+    </div>
+
+    <br>
+
     <hr>
 
     <h3>Recurring Transaction</h3>
