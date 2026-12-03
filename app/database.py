@@ -12,7 +12,9 @@ from sqlalchemy import (
     ForeignKey,
     UniqueConstraint,
     Numeric,
+    Text,
 )
+
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
@@ -41,6 +43,13 @@ class User(UserMixin, Base):
 
     password_hash: Mapped[str] = mapped_column(
         String(255), nullable=False
+    )
+
+    role: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="user",
+        server_default="user"
     )
 
     transactions: Mapped[list["TransactionDB"]] = relationship(
@@ -300,4 +309,50 @@ class SavingsGoal(Base):
     transactions: Mapped[list["TransactionDB"]] = relationship(
         back_populates="savings_goal",
         passive_deletes=True
+    )
+    # Admin Audit Log Model
+class AuditLog(Base):
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+
+    actor_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
+    action: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    target_type: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False
+    )
+
+    target_id: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True
+    )
+
+    details: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    actor: Mapped["User | None"] = relationship(
+        foreign_keys=[actor_user_id]
     )

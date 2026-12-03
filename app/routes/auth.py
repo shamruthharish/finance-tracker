@@ -52,7 +52,8 @@ def register():
         new_user = User(
             username=username,
             email=email,
-            password_hash=generate_password_hash(password)
+            password_hash=generate_password_hash(password),
+            role="user"
         )
 
         db.session.add(new_user)

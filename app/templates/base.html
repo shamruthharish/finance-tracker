@@ -41,6 +41,13 @@
                    href="{{ url_for('budget.list_budgets') }}">
                     Budgets
                 </a>
+                {% if current_user.role == "admin" %}
+                    |
+                    <a class="text-warning"
+                       href="{{ url_for('admin.dashboard') }}">
+                        Admin Panel
+                    </a>
+                {% endif %}
                 <a href="{{ url_for('goals.list_goals') }}">Savings Goals</a>
                 |
 

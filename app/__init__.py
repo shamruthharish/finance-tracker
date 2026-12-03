@@ -38,6 +38,7 @@ def create_app(config_class=None):
     from app.routes.dashboard import dashboard_bp
     from app.routes.file_operations import file_bp
     from app.routes.api import api_bp
+    from app.routes.admin import admin_bp
 
     # Register blueprints
     app.register_blueprint(dashboard_bp)
@@ -60,6 +61,10 @@ def create_app(config_class=None):
     # Day 16: CSV Import and Export
     app.register_blueprint(file_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(
+        admin_bp,
+        url_prefix="/admin"
+    )
     @app.route("/")
     def home():
         return redirect(url_for("dashboard.dashboard"))

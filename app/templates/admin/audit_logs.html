@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Audit Logs{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Admin Audit Logs</h2>
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <p class="text-muted">
+                Showing the latest 200 administrative activities.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Log ID</th>
+                            <th>Admin User ID</th>
+                            <th>Action</th>
+                            <th>Target</th>
+                            <th>Target ID</th>
+                            <th>Details</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.id }}</td>
+                            <td>{{ log.actor_user_id or "Unknown" }}</td>
+                            <td>{{ log.action }}</td>
+                            <td>{{ log.target_type }}</td>
+                            <td>{{ log.target_id or "-" }}</td>
+                            <td>{{ log.details or "-" }}</td>
+
+                            <td>
+                                {% if log.created_at %}
+                                    {{ log.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                No audit logs available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

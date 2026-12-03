@@ -1,209 +1,96 @@
 
 {% extends "base.html" %}
 
-{% block title %}Dashboard | Finance Tracker{% endblock %}
+{% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+<div class="container mt-4">
 
-    <h2 class="mb-4">Financial Dashboard</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Admin Dashboard</h2>
+        <span class="badge bg-danger">Administrator</span>
+    </div>
 
     <p class="text-muted">
-        Overview of your spending and monthly expenses.
+        Welcome to the Finance Tracker administration panel.
     </p>
 
-    <div class="row g-4">
+    <div class="row g-3">
 
-        <!-- Category Spending Doughnut Chart -->
-        <div class="col-12 col-lg-6">
-
-            <div class="card shadow-sm h-100">
-
+        <div class="col-md-3">
+            <div class="card shadow-sm border-primary">
                 <div class="card-body">
-
-                    <h5 class="card-title mb-4">
-                        Spending by Category
-                    </h5>
-
-                    <div style="height: 320px; position: relative;">
-
-                        <canvas id="categoryChart"></canvas>
-
-                    </div>
-
+                    <h6>Total Users</h6>
+                    <h2>{{ total_users }}</h2>
+                    <a href="{{ url_for('admin.users') }}">Manage Users</a>
                 </div>
-
             </div>
-
         </div>
 
-
-        <!-- Monthly Spending Bar Chart -->
-        <div class="col-12 col-lg-6">
-
-            <div class="card shadow-sm h-100">
-
+        <div class="col-md-3">
+            <div class="card shadow-sm border-success">
                 <div class="card-body">
-
-                    <h5 class="card-title mb-4">
-                        Monthly Spending Trend
-                    </h5>
-
-                    <div style="height: 320px; position: relative;">
-
-                        <canvas id="monthlyChart"></canvas>
-
-                    </div>
-
+                    <h6>Total Categories</h6>
+                    <h2>{{ total_categories }}</h2>
+                    <a href="{{ url_for('admin.categories') }}">Manage Categories</a>
                 </div>
-
             </div>
+        </div>
 
+        <div class="col-md-3">
+            <div class="card shadow-sm border-warning">
+                <div class="card-body">
+                    <h6>Total Budgets</h6>
+                    <h2>{{ total_budgets }}</h2>
+                    <a href="{{ url_for('admin.budgets') }}">Manage Budgets</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-info">
+                <div class="card-body">
+                    <h6>Total Transactions</h6>
+                    <h2>{{ total_transactions }}</h2>
+                </div>
+            </div>
         </div>
 
     </div>
 
+    <div class="card mt-4 shadow-sm">
+        <div class="card-body">
+
+            <h5>Administration Tools</h5>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+
+                <a href="{{ url_for('admin.users') }}"
+                   class="btn btn-primary">
+                    Manage Users
+                </a>
+
+                <a href="{{ url_for('admin.categories') }}"
+                   class="btn btn-success">
+                    Manage Categories
+                </a>
+
+                <a href="{{ url_for('admin.budgets') }}"
+                   class="btn btn-warning">
+                    Manage Budgets
+                </a>
+
+                <a href="{{ url_for('admin.audit_logs') }}"
+                   class="btn btn-dark">
+                    View Audit Logs
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
 </div>
-
-
-<!-- Chart.js CDN -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-
-<script>
-
-    // Receive Python data through Jinja2 JSON
-
-    const categoryLabels =
-        {{ category_labels | tojson }};
-
-    const categoryAmounts =
-        {{ category_amounts | tojson }};
-
-    const monthlyLabels =
-        {{ monthly_labels | tojson }};
-
-    const monthlyAmounts =
-        {{ monthly_amounts | tojson }};
-
-
-    // 1. Doughnut Chart - Spending by Category
-
-    const categoryCanvas =
-        document.getElementById("categoryChart");
-
-    new Chart(categoryCanvas, {
-
-        type: "doughnut",
-
-        data: {
-
-            labels: categoryLabels,
-
-            datasets: [{
-
-                label: "Expenses",
-
-                data: categoryAmounts,
-
-                backgroundColor: [
-                    "#4e79a7",
-                    "#f28e2b",
-                    "#e15759",
-                    "#76b7b2",
-                    "#59a14f",
-                    "#edc949",
-                    "#af7aa1",
-                    "#ff9da7"
-                ],
-
-                borderWidth: 2
-
-            }]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                legend: {
-                    position: "bottom"
-                }
-
-            }
-
-        }
-
-    });
-
-
-    // 2. Bar Chart - Monthly Spending Trend
-
-    const monthlyCanvas =
-        document.getElementById("monthlyChart");
-
-    new Chart(monthlyCanvas, {
-
-        type: "bar",
-
-        data: {
-
-            labels: monthlyLabels,
-
-            datasets: [{
-
-                label: "Monthly Expenses (₹)",
-
-                data: monthlyAmounts,
-
-                backgroundColor: "#4e79a7",
-
-                borderRadius: 6
-
-            }]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            scales: {
-
-                y: {
-
-                    beginAtZero: true,
-
-                    title: {
-                        display: true,
-                        text: "Amount (₹)"
-                    }
-
-                },
-
-                x: {
-
-                    title: {
-                        display: true,
-                        text: "Month"
-                    }
-
-                }
-
-            }
-
-        }
-
-    });
-
-</script>
 
 {% endblock %}
