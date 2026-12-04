@@ -1,0 +1,45 @@
+
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ta\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Dashboard"
+msgstr "முகப்புப் பலகை"
+
+msgid "Transactions"
+msgstr "பரிவர்த்தனைகள்"
+
+msgid "Budgets"
+msgstr "பட்ஜெட்டுகள்"
+
+msgid "Admin Panel"
+msgstr "நிர்வாகப் பகுதி"
+
+msgid "Savings Goals"
+msgstr "சேமிப்பு இலக்குகள்"
+
+msgid "Import CSV"
+msgstr "CSV இறக்குமதி"
+
+msgid "Export CSV"
+msgstr "CSV ஏற்றுமதி"
+
+msgid "Export PDF"
+msgstr "PDF ஏற்றுமதி"
+
+msgid "Welcome"
+msgstr "வரவேற்கிறோம்"
+
+msgid "Logout"
+msgstr "வெளியேறு"
+
+msgid "Login"
+msgstr "உள்நுழை"
+
+msgid "Register"
+msgstr "பதிவு செய்"
+
+msgid "Language"
+msgstr "மொழி"

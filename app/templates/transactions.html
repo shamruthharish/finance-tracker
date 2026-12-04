@@ -122,13 +122,13 @@
         <tr>
             <td>{{ transaction.id }}</td>
 
-            <td>{{ "%.2f"|format(transaction.amount) }}</td>
+            <td>{{ format_money(transaction.amount, session.get('currency', 'INR')) }}</td>
 
             <td>{{ transaction.category.name }}</td>
 
             <td>{{ transaction.description }}</td>
 
-            <td>{{ transaction.transaction_date }}</td>
+            <td>{{ format_date(transaction.transaction_date, format='medium') }}</td>
 
             <td>{{ transaction.type }}</td>
 

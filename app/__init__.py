@@ -1,7 +1,8 @@
 import os
 from app.routes.goals import goals_bp
-from flask import Flask, redirect, url_for
-from app.extensions import db, login_manager, csrf, limiter, migrate
+from flask import Flask, redirect, url_for, session
+from app.extensions import db, login_manager, csrf, limiter, migrate, babel
+from flask_babel import format_date
 
 
 def create_app(config_class=None):
@@ -13,6 +14,21 @@ def create_app(config_class=None):
         config_class = DevelopmentConfig
 
     app.config.from_object(config_class)
+
+    def get_locale():
+        selected_language = session.get("language", "en")
+
+        if selected_language in app.config["LANGUAGES"]:
+            return selected_language
+
+        return app.config["BABEL_DEFAULT_LOCALE"]
+
+    babel.init_app(app, locale_selector=get_locale)
+    app.jinja_env.globals["get_locale"] = get_locale
+    from app.utils import format_money
+
+    app.jinja_env.globals["format_money"] = format_money
+    app.jinja_env.globals["format_date"] = format_date
 
     # Initialize extensions
     db.init_app(app)
@@ -39,9 +55,11 @@ def create_app(config_class=None):
     from app.routes.file_operations import file_bp
     from app.routes.api import api_bp
     from app.routes.admin import admin_bp
+    from app.routes.language import language_bp
 
     # Register blueprints
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(language_bp)
     app.register_blueprint(
         goals_bp,
         url_prefix="/goals"

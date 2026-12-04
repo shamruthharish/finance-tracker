@@ -3,14 +3,16 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 from flask_migrate import Migrate
-
+migrate = Migrate()
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
 from app.database import Base
+from flask_babel import Babel
 
 db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
+babel = Babel()
 
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"

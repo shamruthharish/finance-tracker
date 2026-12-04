@@ -10,17 +10,24 @@ class Config:
     UPLOAD_FOLDER = BASE_DIR / "uploads"
     ALLOWED_EXTENSIONS = {"csv"}
 
+    LANGUAGES = {
+        "en": "English",
+        "ta": "தமிழ்"
+    }
+
+    BABEL_DEFAULT_LOCALE = "en"
+    BABEL_DEFAULT_TIMEZONE = "Asia/Kolkata"
+    BABEL_TRANSLATION_DIRECTORIES = str(BASE_DIR / "translations")
+
     SECRET_KEY = env("SECRET_KEY")
 
-    # Use DATABASE_URL when provided.
-    # Otherwise, use the existing local SQLite database.
     SQLALCHEMY_DATABASE_URI = env(
         "DATABASE_URL",
         default=f"sqlite:///{BASE_DIR / 'finance_tracker.db'}"
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    # Rate-limit storage
+
     RATELIMIT_STORAGE_URI = env(
         "RATELIMIT_STORAGE_URI",
         default="memory://"

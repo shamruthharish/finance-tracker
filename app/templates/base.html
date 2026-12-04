@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ get_locale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,54 +25,62 @@
 
                 <a class="text-white"
                    href="{{ url_for('dashboard.dashboard') }}">
-                    Dashboard
+                    {{ _('Dashboard') }}
                 </a>
 
                 |
 
                 <a class="text-white"
                    href="{{ url_for('transactions.list_transactions') }}">
-                    Transactions
+                    {{ _('Transactions') }}
                 </a>
 
                 |
 
                 <a class="text-white"
                    href="{{ url_for('budget.list_budgets') }}">
-                    Budgets
+                    {{ _('Budgets') }}
                 </a>
+
                 {% if current_user.role == "admin" %}
                     |
                     <a class="text-warning"
                        href="{{ url_for('admin.dashboard') }}">
-                        Admin Panel
+                        {{ _('Admin Panel') }}
                     </a>
                 {% endif %}
-                <a href="{{ url_for('goals.list_goals') }}">Savings Goals</a>
+
+                |
+
+                <a href="{{ url_for('goals.list_goals') }}">
+                    {{ _('Savings Goals') }}
+                </a>
+
                 |
 
                 <a class="text-white"
                    href="{{ url_for('file_operations.import_transactions') }}">
-                    Import CSV
+                    {{ _('Import CSV') }}
                 </a>
 
                 |
 
                 <a class="text-white"
                    href="{{ url_for('file_operations.export_transactions') }}">
-                    Export CSV
+                    {{ _('Export CSV') }}
                 </a>
 
                 |
 
                 <a class="text-white"
                    href="{{ url_for('file_operations.export_pdf') }}">
-                    Export PDF
+                    {{ _('Export PDF') }}
                 </a>
+
                 |
 
                 <span>
-                    Welcome, {{ current_user.username }}
+                    {{ _('Welcome') }}, {{ current_user.username }}
                 </span>
 
                 <form method="POST"
@@ -86,7 +94,7 @@
                     >
 
                     <button type="submit">
-                        Logout
+                        {{ _('Logout') }}
                     </button>
 
                 </form>
@@ -95,21 +103,55 @@
 
                 <a class="text-white"
                    href="{{ url_for('auth.login') }}">
-                    Login
+                    {{ _('Login') }}
                 </a>
+
                 |
+
                 <a class="text-white"
                    href="{{ url_for('goals.list_goals') }}">
-                   Savings Goals
+                    {{ _('Savings Goals') }}
                 </a>
+
                 |
 
                 <a class="text-white"
                    href="{{ url_for('auth.register') }}">
-                    Register
+                    {{ _('Register') }}
                 </a>
 
             {% endif %}
+
+            <hr>
+
+            <span>{{ _('Language') }}:</span>
+
+            <a class="text-white"
+               href="{{ url_for('language.set_language', language='en') }}">
+                English
+            </a>
+
+            |
+
+            <a class="text-white"
+               href="{{ url_for('language.set_language', language='ta') }}">
+                தமிழ்
+            </a>
+                        <hr>
+
+            <span class="text-white">Currency:</span>
+
+            <a class="text-white"
+               href="{{ url_for('language.set_currency', currency='INR') }}">
+                ₹ INR
+            </a>
+
+            |
+
+            <a class="text-white"
+               href="{{ url_for('language.set_currency', currency='USD') }}">
+                $ USD
+            </a>
         </nav>
 
     </header>
