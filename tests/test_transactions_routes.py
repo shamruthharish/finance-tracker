@@ -47,6 +47,7 @@ def app():
         # Clean up the temporary database
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()
 
 
 @pytest.fixture
