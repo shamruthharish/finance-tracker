@@ -208,3 +208,56 @@ docker compose down
 - Web workers can be scaled independently.
 - Both services share the persistent database volume.
 - Configure environment variables and secrets securely.
+## Shared Rate-Limit Storage
+
+The application uses Flask-Limiter to protect POST endpoints. Development uses in-memory storage by default. Production should use Redis so rate limits are shared across multiple Gunicorn workers.
+
+### Environment Variable
+
+Configure `RATELIMIT_STORAGE_URI`:
+
+| Environment | Value |
+|---|---|
+| Development | `memory://` |
+| Docker Compose production | `redis://redis:6379/0` |
+| Local production with Redis | `redis://localhost:6379/0` |
+
+Example `.env` configuration for local development:
+
+```env
+RATELIMIT_STORAGE_URI=memory://
+
+## Shared Rate-Limit Storage
+
+The application uses Flask-Limiter to protect POST endpoints. Development uses in-memory storage by default. Production should use Redis so rate limits are shared across multiple Gunicorn workers.
+
+### Environment Variable
+
+Configure `RATELIMIT_STORAGE_URI`:
+
+| Environment | Value |
+|---|---|
+| Development | `memory://` |
+| Docker Compose production | `redis://redis:6379/0` |
+| Local production with Redis | `redis://localhost:6379/0` |
+
+Example `.env` configuration for local development:
+
+```env
+RATELIMIT_STORAGE_URI=memory://
+```
+
+Docker Compose configures the web and scheduler services to use Redis:
+
+```env
+RATELIMIT_STORAGE_URI=redis://redis:6379/0
+```
+
+For production, ensure Redis is running and use a secured Redis connection where required. Do not commit credentials or secrets to source control.
+
+### Verification
+
+- Confirmed Redis is healthy in Docker Compose.
+- Confirmed Flask-Limiter initializes with `RedisStorage`.
+- Confirmed two Gunicorn workers start successfully.
+- Tested the login limit: the first 10 POST attempts returned HTTP 200, and attempt 11 returned HTTP 429.
