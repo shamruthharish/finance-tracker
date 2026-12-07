@@ -132,28 +132,4 @@ def create_app(config_class=None):
     def home():
         return redirect(url_for("dashboard.dashboard"))
 
-    # Day 18: Start background scheduler
-    
-    # Day 18: Start background scheduler
-    from app.tasks.scheduler import start_scheduler, scheduler
-
-    should_start_scheduler = (
-        not app.testing
-        and (
-            not app.debug
-            or os.environ.get("WERKZEUG_RUN_MAIN") == "true"
-        )
-    )
-
-    if should_start_scheduler:
-        start_scheduler(app)
-
-        app.logger.info("Background scheduler initialized.")
-
-        for job in scheduler.get_jobs():
-            app.logger.info(
-                "Scheduled job: %s | Next run: %s",
-                job.id,
-                job.next_run_time
-            )
     return app

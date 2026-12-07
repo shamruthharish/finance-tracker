@@ -136,3 +136,75 @@ Sentry reporting activates when a valid DSN is configured. The DSN is kept outsi
 - Existing automated test suite: 93 passed
 - Python compilation checks: Passed
 - Git whitespace check: Passed
+## Dedicated Scheduler Deployment
+
+The web application and scheduled jobs run as separate Docker Compose services.
+
+### Services
+- `web`: Flask application served by Gunicorn.
+- `scheduler`: Dedicated APScheduler process.
+- `redis`: Shared rate-limit storage.
+
+### Scheduled Jobs
+
+All times use Asia/Kolkata timezone.
+
+| Job | Schedule |
+|---|---|
+| Daily budget summary | Every day at 9:00 AM |
+| Monthly budget alert | First day of each month at 9:05 AM |
+| Recurring transactions | Every day at 9:10 AM |
+
+### Start the Application
+
+```bash
+docker compose up --build -d
+## Dedicated Scheduler Deployment
+
+The web application and scheduled jobs run as separate Docker Compose services.
+
+### Services
+- `web`: Flask application served by Gunicorn.
+- `scheduler`: Dedicated APScheduler process.
+- `redis`: Shared rate-limit storage.
+
+### Scheduled Jobs
+
+All times use the Asia/Kolkata timezone.
+
+| Job | Schedule |
+|---|---|
+| Daily budget summary | Every day at 9:00 AM |
+| Monthly budget alert | First day of each month at 9:05 AM |
+| Recurring transactions | Every day at 9:10 AM |
+
+### Start the Application
+
+Make sure Docker Desktop is running:
+
+```bash
+docker compose up --build -d
+```
+
+### Verify Services
+
+```bash
+docker compose ps
+docker compose logs scheduler
+docker compose logs web
+curl http://localhost:5001/api/health
+```
+
+### Stop the Application
+
+```bash
+docker compose down
+```
+
+### Production Notes
+
+- Run exactly one scheduler instance.
+- Do not scale the scheduler service to multiple replicas.
+- Web workers can be scaled independently.
+- Both services share the persistent database volume.
+- Configure environment variables and secrets securely.

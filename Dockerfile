@@ -25,4 +25,4 @@ USER appuser
 
 EXPOSE 5001
 
-CMD ["sh", "-c", "alembic upgrade head && gunicorn --bind 0.0.0.0:5001 --workers 1 --threads 4 --timeout 120 wsgi:app"]
+CMD ["sh", "-c", "flask --app wsgi:app db upgrade && gunicorn --bind 0.0.0.0:5001 --workers 1 --threads 4 --timeout 120 wsgi:app"]
