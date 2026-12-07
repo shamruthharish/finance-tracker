@@ -20,6 +20,7 @@ class Config:
     BABEL_TRANSLATION_DIRECTORIES = str(BASE_DIR / "translations")
 
     SECRET_KEY = env("SECRET_KEY")
+    SENTRY_DSN = env("SENTRY_DSN", default="")
 
     SQLALCHEMY_DATABASE_URI = env(
         "DATABASE_URL",

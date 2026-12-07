@@ -15,7 +15,25 @@ def create_app(config_class=None):
         config_class = DevelopmentConfig
 
     app.config.from_object(config_class)
-        # Day 27: Swagger API Documentation
+
+    # Day 28: Sentry Error Tracking
+    sentry_dsn = app.config.get("SENTRY_DSN")
+
+    if sentry_dsn:
+        import sentry_sdk
+        from sentry_sdk.integrations.flask import FlaskIntegration
+
+        sentry_sdk.init(
+            dsn=sentry_dsn,
+            integrations=[FlaskIntegration()],
+            send_default_pii=False,
+            traces_sample_rate=0.0,
+            environment="development" if app.debug else "production",
+        )
+    from app.monitoring import register_metrics
+    register_metrics(app)
+
+    # Day 27: Swagger API Documentation
     Swagger(
         app,
         config={

@@ -13,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Numeric,
     Text,
+    Index,
 )
 
 from sqlalchemy.orm import (
@@ -166,6 +167,11 @@ class TransactionDB(Base):
             "recurring_transaction_id",
             "transaction_date",
             name="uq_recurring_transaction_date"
+        ),
+        Index(
+            "ix_transactions_user_id_transaction_date",
+            "user_id",
+            "transaction_date"
         ),
     )
 

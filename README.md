@@ -58,3 +58,81 @@ List expenses:
 python app/main.py list
 ```
 ![Coverage](https://img.shields.io/badge/coverage-90%25-brightgreen)
+## Day 28 — Performance and Monitoring
+
+### Database Index Optimization
+
+Added a composite database index:
+
+- Index: `ix_transactions_user_id_transaction_date`
+- Table: `transactions`
+- Columns: `user_id`, `transaction_date`
+- Migration: `573de6a37195_add_transaction_user_date_composite_.py`
+
+This index optimizes transaction listing queries that filter by user and sort by transaction date.
+
+### Query Performance Measurement
+
+Test query:
+
+```sql
+SELECT *
+FROM transactions
+WHERE user_id = :user_id
+ORDER BY transaction_date DESC
+LIMIT 10 OFFSET 0;
+```
+
+Test environment: SQLite
+Test user: ID 1
+Transactions for test user: 11
+Executions: 200
+
+| Measurement | Before Index | After Index |
+|---|---:|---:|
+| Total execution time | 0.010150 seconds | 0.008672 seconds |
+| Average execution time | 0.050751 ms | 0.043360 ms |
+
+### Query Plan Comparison
+
+Before:
+- Used `ix_transactions_user_id`.
+- Required a temporary B-tree for sorting.
+
+After:
+- Used `ix_transactions_user_id_transaction_date`.
+- No temporary B-tree required.
+
+The measured average execution time decreased by approximately 14.6%. This is a small-data test, so the timing is indicative rather than a guaranteed production performance improvement.
+### Application Monitoring
+
+#### Prometheus Metrics
+
+Prometheus monitoring is integrated using `prometheus-client==0.26.0`.
+
+Metrics are exposed through:
+
+- Endpoint: `/metrics`
+- HTTP request counter: `finance_tracker_http_requests_total`
+- Request duration histogram: `finance_tracker_http_request_duration_seconds`
+
+The metrics endpoint was tested successfully and returned HTTP 200.
+
+#### Sentry Error Tracking
+
+Sentry SDK version `3.0.2` is integrated with Flask.
+
+Configure the following environment variable in `.env`:
+
+```text
+SENTRY_DSN=your_sentry_dsn_here
+```
+
+Sentry reporting activates when a valid DSN is configured. The DSN is kept outside source control.
+
+### Validation
+
+- Prometheus endpoint verification: Passed
+- Existing automated test suite: 93 passed
+- Python compilation checks: Passed
+- Git whitespace check: Passed
