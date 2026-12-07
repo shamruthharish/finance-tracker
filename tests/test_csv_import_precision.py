@@ -89,3 +89,51 @@ def test_csv_import_rejects_invalid_amounts(
     assert valid_rows == []
     assert len(errors) == 1
     assert errors[0].startswith("Row 2:")
+
+def test_csv_import_rejects_malformed_dates(
+    integration_app,
+    integration_category,
+):
+    rows = [
+        {
+            "transaction_date": "not-a-date",
+            "amount": "100.00",
+            "category": "Integration Food",
+            "description": "Invalid Date Test",
+            "type": "expense",
+        }
+    ]
+
+    valid_rows, errors = validate_csv_rows(rows)
+
+    assert valid_rows == []
+    assert len(errors) == 1
+    assert errors[0].startswith("Row 2:")
+
+
+def test_csv_import_rejects_missing_columns(
+    integration_app,
+    authenticated_integration_client,
+    tmp_path,
+):
+    integration_app.config["UPLOAD_FOLDER"] = tmp_path
+
+    csv_content = (
+        "transaction_date,amount,category,type\n"
+        "2026-11-19,100.00,Integration Food,expense\n"
+    )
+
+    response = authenticated_integration_client.post(
+        "/import",
+        data={
+            "file": (
+                io.BytesIO(csv_content.encode("utf-8")),
+                "missing_column.csv",
+            )
+        },
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Invalid CSV file" in response.data
