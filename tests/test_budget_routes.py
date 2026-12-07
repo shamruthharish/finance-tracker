@@ -1,7 +1,7 @@
 
 import pytest
 from werkzeug.security import generate_password_hash
-
+from decimal import Decimal
 from app import create_app
 from config import TestingConfig
 from app.extensions import db
@@ -140,3 +140,31 @@ def test_invalid_category(client):
 
     assert response.status_code == 200
     assert b"Selected category does not exist." in response.data
+
+def test_budget_preserves_decimal_precision(client, app, category_id):
+    """Verify budget amounts retain exact decimal precision."""
+
+    response = client.post(
+        "/budgets/add",
+        data={
+            "category_id": category_id,
+            "month": 12,
+            "year": 2026,
+            "limit_amount": "1234.56",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Budget added successfully!" in response.data
+
+    with app.app_context():
+        budget = db.session.execute(
+            db.select(BudgetDB).where(
+                BudgetDB.month == 12,
+                BudgetDB.year == 2026,
+            )
+        ).scalar_one()
+
+        assert isinstance(budget.limit_amount, Decimal)
+        assert budget.limit_amount == Decimal("1234.56")

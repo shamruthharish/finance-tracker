@@ -1,0 +1,57 @@
+
+import io
+from decimal import Decimal
+
+from app.extensions import db
+from app.database import TransactionDB
+
+
+def test_csv_import_preserves_decimal_precision(
+    integration_app,
+    authenticated_integration_client,
+    integration_category,
+    tmp_path,
+):
+    """Verify CSV import preserves exact financial decimal values."""
+
+    integration_app.config["UPLOAD_FOLDER"] = tmp_path
+
+    csv_content = (
+        "transaction_date,amount,category,description,type\n"
+        "2026-11-19,1234.56,Integration Food,"
+        "CSV Precision Test,expense\n"
+    )
+
+    # Stage 1: Upload and preview the CSV.
+    response = authenticated_integration_client.post(
+        "/import",
+        data={
+            "file": (
+                io.BytesIO(csv_content.encode("utf-8")),
+                "precision_test.csv",
+            )
+        },
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 200
+    assert b"1234.56" in response.data
+
+    # Stage 2: Confirm the import.
+    response = authenticated_integration_client.post(
+        "/import/confirm",
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+
+    # Stage 3: Verify the database value.
+    with integration_app.app_context():
+        transaction = db.session.execute(
+            db.select(TransactionDB).where(
+                TransactionDB.description == "CSV Precision Test"
+            )
+        ).scalar_one()
+
+        assert isinstance(transaction.amount, Decimal)
+        assert transaction.amount == Decimal("1234.56")

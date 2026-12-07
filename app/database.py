@@ -7,7 +7,6 @@ from sqlalchemy import (
     Integer,
     Boolean,
     DateTime,
-    Float,
     Date,
     ForeignKey,
     UniqueConstraint,
@@ -122,7 +121,10 @@ class TransactionDB(Base):
     index=True
     )
 
-    amount: Mapped[float] = mapped_column(Float)
+    amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False
+    )
 
     category_id: Mapped[int] = mapped_column(
         ForeignKey("categories.id", ondelete="CASCADE"),
@@ -191,7 +193,10 @@ class RecurringTransaction(Base):
         ForeignKey("categories.id", ondelete="CASCADE"), nullable=False
     )
 
-    amount: Mapped[float] = mapped_column(Float, nullable=False)
+    amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False
+    )
     description: Mapped[str] = mapped_column(String(255), nullable=False)
     type: Mapped[str] = mapped_column(String(20), nullable=False)
     frequency: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -249,8 +254,8 @@ class BudgetDB(Base):
         nullable=False
     )
 
-    limit_amount: Mapped[float] = mapped_column(
-        Float,
+    limit_amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
         nullable=False
     )
     user: Mapped["User"] = relationship(

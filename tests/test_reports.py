@@ -1,6 +1,6 @@
 
 from datetime import date
-
+from decimal import Decimal
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -105,10 +105,15 @@ def test_category_summary_sorted(test_session):
     )
 
     assert result == [
-        {"category": "Shopping", "total": 750.0},
-        {"category": "Food", "total": 650.0},
-        {"category": "Travel", "total": 300.0}
-    ]
+        {"category": "Shopping", "total": Decimal("750.00")},
+        {"category": "Food", "total": Decimal("650.00")},
+        {"category": "Travel", "total": Decimal("300.00")}
+        ]
+
+    assert all(
+        isinstance(item["total"], Decimal)
+        for item in result
+    )
 
 
 def test_category_summary_excludes_income(test_session):

@@ -77,7 +77,7 @@ def category_summary(
     return [
         {
             "category": name,
-            "total": float(total)
+            "total": total
         }
         for name, total in rows
     ]

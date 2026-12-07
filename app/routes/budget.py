@@ -1,7 +1,7 @@
 
 from datetime import date
 import math
-
+from decimal import Decimal, InvalidOperation
 from flask import (
     Blueprint,
     render_template,
@@ -14,6 +14,7 @@ from flask import (
 from app.extensions import db, limiter
 from app.database import BudgetDB, CategoryDB
 from flask_login import login_required, current_user
+MAX_FINANCIAL_AMOUNT = Decimal("9999999999.99")
 
 budget_bp = Blueprint("budget", __name__)
 
@@ -75,11 +76,19 @@ def add_budget():
             )
 
         try:
-            amount = float(amount_text)
-        except ValueError:
-            amount = 0
+             amount = Decimal(amount_text)
 
-        if not math.isfinite(amount) or amount <= 0:
+             if not amount.is_finite() or amount <= 0:
+                  raise ValueError("Invalid budget amount.")
+
+             amount = amount.quantize(Decimal("0.01"))
+             if amount > MAX_FINANCIAL_AMOUNT:
+                 raise ValueError("Amount exceeds the maximum allowed value.")
+
+        except (InvalidOperation, ValueError, TypeError):
+             amount = Decimal("0.00")
+
+        if amount <= 0:
             flash("Budget amount must be greater than zero.", "error")
             return render_template(
                 "add_budget.html",

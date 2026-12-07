@@ -1,7 +1,7 @@
 
 import pytest
 from datetime import date
-
+from decimal import Decimal
 from werkzeug.security import generate_password_hash
 
 from app import create_app
@@ -388,3 +388,32 @@ def test_recurring_transaction_stops_after_end_date(
         assert created == 2
         assert schedule.is_active is False
         assert schedule.next_run_date == date(2027, 1, 1)
+
+def test_transaction_preserves_decimal_precision(
+    client, app, category_id
+):
+    """Verify financial amounts retain exact decimal precision."""
+
+    response = client.post(
+        "/transactions/add",
+        data={
+            "amount": "1234.56",
+            "category_id": str(category_id),
+            "description": "Precision Test",
+            "transaction_date": "2026-11-19",
+            "type": "expense"
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+
+    with app.app_context():
+        transaction = db.session.execute(
+            db.select(TransactionDB).where(
+                TransactionDB.description == "Precision Test"
+            )
+        ).scalar_one()
+
+        assert isinstance(transaction.amount, Decimal)
+        assert transaction.amount == Decimal("1234.56")

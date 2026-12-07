@@ -1,8 +1,7 @@
-
+from decimal import Decimal, InvalidOperation
 import csv
 import io
 import json
-import math
 import uuid
 
 from datetime import date
@@ -25,7 +24,7 @@ from werkzeug.utils import secure_filename
 
 from app.extensions import db, limiter
 from app.database import TransactionDB, CategoryDB
-
+MAX_FINANCIAL_AMOUNT = Decimal("9999999999.99")
 
 file_bp = Blueprint("file_operations", __name__)
 
@@ -64,12 +63,15 @@ def validate_csv_rows(rows):
         return [], ["CSV cannot contain more than 5000 transactions."]
 
     for row_number, row in enumerate(rows, start=2):
-
         try:
-            amount = float(row["amount"])
+            amount = Decimal(row["amount"].strip())
 
-            if not math.isfinite(amount) or amount <= 0:
+            if not amount.is_finite() or amount <= 0:
                 raise ValueError("Amount must be greater than zero.")
+
+            amount = amount.quantize(Decimal("0.01"))
+            if amount > MAX_FINANCIAL_AMOUNT:
+                raise ValueError("Amount exceeds the maximum allowed value.")
 
             transaction_date = date.fromisoformat(
                 row["transaction_date"].strip()
@@ -97,17 +99,16 @@ def validate_csv_rows(rows):
                 )
 
             valid_rows.append({
-                "amount": amount,
+                "amount": str(amount),
                 "transaction_date": transaction_date.isoformat(),
                 "category_id": category_lookup[category_name],
                 "description": description,
                 "type": transaction_type,
             })
 
-        except (ValueError, KeyError, AttributeError, TypeError) as error:
-            errors.append(
-                f"Row {row_number}: {error}"
-            )
+        except (InvalidOperation, ValueError, KeyError,
+                AttributeError, TypeError) as error:
+            errors.append(f"Row {row_number}: {error}")
 
     return valid_rows, errors
 
@@ -256,7 +257,7 @@ def confirm_import():
             transactions.append(
                 TransactionDB(
                     user_id=current_user.id,
-                    amount=row["amount"],
+                    amount=Decimal(row["amount"]),
                     category_id=row["category_id"],
                     description=row["description"],
                     transaction_date=date.fromisoformat(

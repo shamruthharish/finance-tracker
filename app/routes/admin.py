@@ -1,7 +1,7 @@
 
 from functools import wraps
 import math
-
+from decimal import Decimal, InvalidOperation
 from flask import (
     Blueprint,
     render_template,
@@ -25,8 +25,7 @@ from app.database import (
     RecurringTransaction,
     AuditLog,
 )
-
-
+MAX_FINANCIAL_AMOUNT = Decimal("9999999999.99")
 admin_bp = Blueprint("admin", __name__)
 
 
@@ -300,11 +299,19 @@ def reset_budget(budget_id):
     amount_text = request.form.get("limit_amount", "").strip()
 
     try:
-        new_amount = float(amount_text)
-    except (ValueError, TypeError):
-        new_amount = 0
+        new_amount = Decimal(amount_text)
 
-    if not math.isfinite(new_amount) or new_amount <= 0:
+        if not new_amount.is_finite() or new_amount <= 0:
+            raise ValueError("Invalid budget amount.")
+
+        new_amount = new_amount.quantize(Decimal("0.01"))
+        if new_amount > MAX_FINANCIAL_AMOUNT:
+            raise ValueError("Amount exceeds the maximum allowed value.")
+
+    except (InvalidOperation, ValueError, TypeError):
+        new_amount = Decimal("0.00")
+
+    if new_amount <= 0:
         flash("Enter a valid budget amount greater than zero.", "danger")
         return redirect(url_for("admin.budgets"))
 

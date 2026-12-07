@@ -1,6 +1,6 @@
 
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import math
 
 from flask import (
@@ -25,7 +25,7 @@ from app.database import (
     RecurringTransaction,
     SavingsGoal,
 )
-
+MAX_FINANCIAL_AMOUNT = Decimal("9999999999.99")
 
 transactions_bp = Blueprint("transactions", __name__)
 
@@ -175,12 +175,16 @@ def add_transaction():
 
         # Validate amount
         try:
-            amount = float(amount_text)
+            amount = Decimal(amount_text)
 
-            if not math.isfinite(amount) or amount <= 0:
+            if not amount.is_finite() or amount <= 0:
                 error = "Amount must be a valid number greater than zero."
+            else:
+                amount = amount.quantize(Decimal("0.01"))
 
-        except (ValueError, TypeError):
+                if amount > MAX_FINANCIAL_AMOUNT:
+                    error = "Amount exceeds the maximum allowed value."
+        except (InvalidOperation, ValueError, TypeError):
             error = "Please enter a valid amount."
 
         # Validate category
@@ -429,12 +433,14 @@ def edit_transaction(transaction_id):
 
         # Validate amount
         try:
-            amount = float(amount_text)
+            amount = Decimal(amount_text)
 
-            if not math.isfinite(amount) or amount <= 0:
+            if not amount.is_finite() or amount <= 0:
                 error = "Enter an amount greater than zero."
+            else:
+                amount = amount.quantize(Decimal("0.01"))
 
-        except (ValueError, TypeError):
+        except (InvalidOperation, ValueError, TypeError):
             error = "Enter a valid amount."
 
         # Validate category

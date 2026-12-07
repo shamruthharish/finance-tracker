@@ -1,13 +1,13 @@
 
 import csv
 from datetime import date
-
+from decimal import Decimal, InvalidOperation
 from sqlalchemy import select
 
 from app import create_app
 from app.extensions import db
 from app.database import User, TransactionDB, CategoryDB
-
+MAX_FINANCIAL_AMOUNT = Decimal("9999999999.99")
 
 def migrate_csv(csv_path, username):
     app = create_app()
@@ -37,7 +37,7 @@ def migrate_csv(csv_path, username):
         # Check existing transactions belonging to this user
         existing_records = {
             (
-                float(item.amount),
+                Decimal(str(item.amount)).quantize(Decimal("0.01")),
                 item.category.name,
                 item.description,
                 item.transaction_date,
@@ -55,15 +55,20 @@ def migrate_csv(csv_path, username):
 
             for row in reader:
                 try:
-                    amount = float(row["amount"])
+                    amount = Decimal(row["amount"].strip())
+
+                    if not amount.is_finite() or amount <= 0:
+                           raise ValueError("Invalid transaction amount")
+                    amount = amount.quantize(Decimal("0.01"))
+                    if amount > MAX_FINANCIAL_AMOUNT:
+                        raise ValueError("Invalid transaction amount")
                     category_name = row["category"].strip()
                     description = row["description"].strip()
                     transaction_date = date.fromisoformat(row["date"])
                     transaction_type = row["type"].strip()
 
                     if (
-                        amount <= 0
-                        or not category_name
+                        not category_name
                         or not description
                         or transaction_type not in ("income", "expense")
                     ):
@@ -102,7 +107,13 @@ def migrate_csv(csv_path, username):
                     existing_records.add(record)
                     imported += 1
 
-                except (ValueError, TypeError, KeyError, AttributeError):
+                except (
+                    InvalidOperation,
+                    ValueError,
+                    TypeError,
+                    KeyError,
+                    AttributeError,
+                ):
                     skipped += 1
 
         db.session.commit()
