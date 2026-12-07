@@ -3,6 +3,7 @@ from app.routes.goals import goals_bp
 from flask import Flask, redirect, url_for, session
 from app.extensions import db, login_manager, csrf, limiter, migrate, babel
 from flask_babel import format_date
+from flasgger import Swagger
 
 
 def create_app(config_class=None):
@@ -14,6 +15,32 @@ def create_app(config_class=None):
         config_class = DevelopmentConfig
 
     app.config.from_object(config_class)
+        # Day 27: Swagger API Documentation
+    Swagger(
+        app,
+        config={
+            "headers": [],
+            "specs": [
+                {
+                    "endpoint": "apispec_1",
+                    "route": "/apispec_1.json",
+                    "rule_filter": lambda rule: True,
+                    "model_filter": lambda tag: True,
+                }
+            ],
+            "static_url_path": "/flasgger_static",
+            "swagger_ui": True,
+            "specs_route": "/apidocs/"
+        },
+        template={
+            "info": {
+                "title": "Finance Tracker API",
+                "description": "API documentation for Finance Tracker",
+                "version": "1.0.0"
+            },
+            "basePath": "/"
+        }
+    )
 
     def get_locale():
         selected_language = session.get("language", "en")
