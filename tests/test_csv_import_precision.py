@@ -1,7 +1,8 @@
 
 import io
 from decimal import Decimal
-
+import pytest
+from app.routes.file_operations import validate_csv_rows
 from app.extensions import db
 from app.database import TransactionDB
 
@@ -55,3 +56,36 @@ def test_csv_import_preserves_decimal_precision(
 
         assert isinstance(transaction.amount, Decimal)
         assert transaction.amount == Decimal("1234.56")
+@pytest.mark.parametrize(
+    "amount",
+    [
+        "not-a-number",
+        "NaN",
+        "Infinity",
+        "0",
+        "-100",
+        "10000000000.00",
+    ],
+)
+def test_csv_import_rejects_invalid_amounts(
+    integration_app,
+    integration_category,
+    amount,
+):
+    """Verify CSV validation rejects invalid financial amounts."""
+
+    rows = [
+        {
+            "transaction_date": "2026-11-19",
+            "amount": amount,
+            "category": "Integration Food",
+            "description": "Invalid Amount Test",
+            "type": "expense",
+        }
+    ]
+
+    valid_rows, errors = validate_csv_rows(rows)
+
+    assert valid_rows == []
+    assert len(errors) == 1
+    assert errors[0].startswith("Row 2:")
