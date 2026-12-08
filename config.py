@@ -22,10 +22,25 @@ class Config:
     SECRET_KEY = env("SECRET_KEY")
     SENTRY_DSN = env("SENTRY_DSN", default="")
 
-    SQLALCHEMY_DATABASE_URI = env(
+    DATABASE_URL = env(
         "DATABASE_URL",
         default=f"sqlite:///{BASE_DIR / 'finance_tracker.db'}"
     )
+
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgres://",
+            "postgresql+psycopg://",
+            1
+        )
+    elif DATABASE_URL.startswith("postgresql://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgresql://",
+            "postgresql+psycopg://",
+            1
+        )
+
+    SQLALCHEMY_DATABASE_URI = DATABASE_URL
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
