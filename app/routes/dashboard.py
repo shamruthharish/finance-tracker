@@ -60,6 +60,7 @@ def dashboard():
 
         months.append(date(year, month_index, 1))
 
+
     # 3. Retrieve monthly expenses
     start_month = months[0]
 
@@ -68,12 +69,17 @@ def dashboard():
     else:
         next_month = date(today.year, today.month + 1, 1)
 
+    year_expr = func.extract(
+        "year", TransactionDB.transaction_date
+    )
+    month_expr = func.extract(
+        "month", TransactionDB.transaction_date
+    )
+
     monthly_data = (
         db.session.query(
-            func.strftime(
-                "%Y-%m",
-                TransactionDB.transaction_date
-            ),
+            year_expr,
+            month_expr,
             func.sum(TransactionDB.amount)
         )
         .filter(
@@ -82,20 +88,15 @@ def dashboard():
             TransactionDB.transaction_date >= start_month,
             TransactionDB.transaction_date < next_month
         )
-        .group_by(
-            func.strftime(
-                "%Y-%m",
-                TransactionDB.transaction_date
-            )
-        )
+        .group_by(year_expr, month_expr)
         .all()
     )
 
     monthly_totals = {
-        month: float(total)
-        for month, total in monthly_data
-        if month is not None
+        f"{int(year):04d}-{int(month):02d}": float(total)
+        for year, month, total in monthly_data
     }
+
 
     monthly_labels = [
         month.strftime("%b %Y")

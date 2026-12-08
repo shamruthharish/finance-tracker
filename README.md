@@ -197,3 +197,21 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes.
 ## License
 
 No license has been specified yet. All rights are reserved unless a license is added to this repository.
+## Live Deployment
+
+Finance Tracker is deployed on Render.
+
+**Public URL:** https://finance-tracker-9hen.onrender.com
+
+### Deployment Services
+- Web Application: Render Docker Web Service
+- Database: Render PostgreSQL
+- Rate Limiting: Render Key Value
+- Application Server: Gunicorn
+
+### Docker Deployment
+
+Build and start all services:
+
+```bash
+docker compose up --build -d
