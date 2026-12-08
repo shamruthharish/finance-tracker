@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 11:11+0530\n"
+"POT-Creation-Date: 2026-12-08 13:27+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,27 +17,31 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/templates/base.html:28
+#: app/templates/base.html:31
+msgid "Workspace"
+msgstr ""
+
+#: app/templates/base.html:38
 msgid "Dashboard"
 msgstr ""
 
-#: app/templates/base.html:35
+#: app/templates/base.html:44 app/templates/transactions.html:4
 msgid "Transactions"
 msgstr ""
 
-#: app/templates/base.html:42
+#: app/templates/base.html:50
 msgid "Budgets"
 msgstr ""
 
-#: app/templates/base.html:49
-msgid "Admin Panel"
-msgstr ""
-
-#: app/templates/base.html:56 app/templates/base.html:113
+#: app/templates/base.html:56 app/templates/goals.html:4
 msgid "Savings Goals"
 msgstr ""
 
-#: app/templates/base.html:63
+#: app/templates/base.html:59
+msgid "File Management"
+msgstr ""
+
+#: app/templates/base.html:64
 msgid "Import CSV"
 msgstr ""
 
@@ -45,27 +49,244 @@ msgstr ""
 msgid "Export CSV"
 msgstr ""
 
-#: app/templates/base.html:77
+#: app/templates/base.html:76
 msgid "Export PDF"
 msgstr ""
 
-#: app/templates/base.html:83
-msgid "Welcome"
+#: app/templates/base.html:80
+msgid "Administration"
 msgstr ""
 
-#: app/templates/base.html:97
+#: app/templates/base.html:85
+msgid "Admin Panel"
+msgstr ""
+
+#: app/templates/base.html:99
+msgid "Administrator"
+msgstr ""
+
+#: app/templates/base.html:99
+msgid "Member"
+msgstr ""
+
+#: app/templates/base.html:108
 msgid "Logout"
 msgstr ""
 
-#: app/templates/base.html:106
+#: app/templates/base.html:126
+msgid "Welcome"
+msgstr ""
+
+#: app/templates/base.html:150
 msgid "Login"
 msgstr ""
 
-#: app/templates/base.html:120
-msgid "Register"
+#: app/templates/base.html:151
+msgid "Get Started"
 msgstr ""
 
-#: app/templates/base.html:127
-msgid "Language"
+#: app/templates/base.html:176
+msgid "Manage your money with confidence."
+msgstr ""
+
+#: app/templates/budgets.html:4 app/templates/budgets.html:8
+msgid "Monthly Budgets"
+msgstr ""
+
+#: app/templates/budgets.html:17
+msgid "Add Budget"
+msgstr ""
+
+#: app/templates/budgets.html:25 app/templates/transactions.html:33
+#: app/templates/transactions.html:94
+msgid "Category"
+msgstr ""
+
+#: app/templates/budgets.html:26
+msgid "Month"
+msgstr ""
+
+#: app/templates/budgets.html:27
+msgid "Year"
+msgstr ""
+
+#: app/templates/budgets.html:28
+msgid "Budget Limit"
+msgstr ""
+
+#: app/templates/budgets.html:46
+msgid "No budgets have been created yet."
+msgstr ""
+
+#: app/templates/dashboard.html:4 app/templates/dashboard.html:10
+msgid "Finance Dashboard"
+msgstr ""
+
+#: app/templates/dashboard.html:17
+msgid "Spending by Category"
+msgstr ""
+
+#: app/templates/dashboard.html:28
+msgid "Monthly Spending Trend"
+msgstr ""
+
+#: app/templates/dashboard.html:74
+msgid "Monthly Expenses (₹)"
+msgstr ""
+
+#: app/templates/goals.html:10
+msgid "My Savings Goals"
+msgstr ""
+
+#: app/templates/goals.html:15
+msgid "Create a New Goal"
+msgstr ""
+
+#: app/templates/goals.html:26
+msgid "Goal Name"
+msgstr ""
+
+#: app/templates/goals.html:32
+msgid "Example: Laptop Fund"
+msgstr ""
+
+#: app/templates/goals.html:38
+msgid "Target Amount (₹)"
+msgstr ""
+
+#: app/templates/goals.html:51 app/templates/goals.html:119
+msgid "Deadline"
+msgstr ""
+
+#: app/templates/goals.html:61
+msgid "Create Goal"
+msgstr ""
+
+#: app/templates/goals.html:69
+msgid "Your Goals"
+msgstr ""
+
+#: app/templates/goals.html:91
+msgid "Saved"
+msgstr ""
+
+#: app/templates/goals.html:95
+msgid "Target"
+msgstr ""
+
+#: app/templates/goals.html:125
+msgid "Goal Achieved!"
+msgstr ""
+
+#: app/templates/goals.html:131
+msgid "In Progress"
+msgstr ""
+
+#: app/templates/goals.html:149
+msgid "You haven't created any savings goals yet."
+msgstr ""
+
+#: app/templates/goals.html:150
+msgid "Create your first goal above!"
+msgstr ""
+
+#: app/templates/transactions.html:9
+msgid "All Transactions"
+msgstr ""
+
+#: app/templates/transactions.html:12
+msgid "Add Transaction"
+msgstr ""
+
+#: app/templates/transactions.html:22
+msgid "Search"
+msgstr ""
+
+#: app/templates/transactions.html:27
+msgid "Search description..."
+msgstr ""
+
+#: app/templates/transactions.html:35
+msgid "All Categories"
+msgstr ""
+
+#: app/templates/transactions.html:50
+msgid "From Date"
+msgstr ""
+
+#: app/templates/transactions.html:60
+msgid "To Date"
+msgstr ""
+
+#: app/templates/transactions.html:71
+msgid "Filter"
+msgstr ""
+
+#: app/templates/transactions.html:78
+msgid "Reset"
+msgstr ""
+
+#: app/templates/transactions.html:92
+msgid "ID"
+msgstr ""
+
+#: app/templates/transactions.html:93
+msgid "Amount"
+msgstr ""
+
+#: app/templates/transactions.html:95
+msgid "Description"
+msgstr ""
+
+#: app/templates/transactions.html:96
+msgid "Date"
+msgstr ""
+
+#: app/templates/transactions.html:97
+msgid "Type"
+msgstr ""
+
+#: app/templates/transactions.html:98
+msgid "Actions"
+msgstr ""
+
+#: app/templates/transactions.html:117
+msgid "Edit"
+msgstr ""
+
+#: app/templates/transactions.html:127
+msgid "Are you sure you want to delete this transaction?"
+msgstr ""
+
+#: app/templates/transactions.html:136
+msgid "Delete"
+msgstr ""
+
+#: app/templates/transactions.html:146
+msgid "Transaction pagination"
+msgstr ""
+
+#: app/templates/transactions.html:159 app/templates/transactions.html:162
+msgid "Previous"
+msgstr ""
+
+#: app/templates/transactions.html:197 app/templates/transactions.html:200
+msgid "Next"
+msgstr ""
+
+#: app/templates/transactions.html:209
+msgid "Showing"
+msgstr ""
+
+#: app/templates/transactions.html:210
+msgid "of"
+msgstr ""
+
+#: app/templates/transactions.html:210
+msgid "transactions"
+msgstr ""
+
+#: app/templates/transactions.html:216
+msgid "No transactions found."
 msgstr ""
 

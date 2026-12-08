@@ -1,18 +1,18 @@
-
+```html
 {% extends "base.html" %}
 
-{% block title %}Savings Goals - Finance Tracker{% endblock %}
+{% block title %}{{ _('Savings Goals') }} - Finance Tracker{% endblock %}
 
 {% block content %}
 
 <div class="container mt-4">
 
-    <h2 class="mb-4">My Savings Goals</h2>
+    <h2 class="mb-4">{{ _('My Savings Goals') }}</h2>
 
     <div class="card shadow-sm mb-4">
         <div class="card-body">
 
-            <h4 class="mb-3">Create a New Goal</h4>
+            <h4 class="mb-3">{{ _('Create a New Goal') }}</h4>
 
             <form method="POST" action="{{ url_for('goals.add_goal') }}">
 
@@ -23,19 +23,19 @@
                 >
 
                 <div class="mb-3">
-                    <label class="form-label">Goal Name</label>
+                    <label class="form-label">{{ _('Goal Name') }}</label>
                     <input
                         type="text"
                         name="name"
                         class="form-control"
                         maxlength="100"
-                        placeholder="Example: Laptop Fund"
+                        placeholder="{{ _('Example: Laptop Fund') }}"
                         required
                     >
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Target Amount (₹)</label>
+                    <label class="form-label">{{ _('Target Amount (₹)') }}</label>
                     <input
                         type="number"
                         name="target"
@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Deadline</label>
+                    <label class="form-label">{{ _('Deadline') }}</label>
                     <input
                         type="date"
                         name="deadline"
@@ -58,7 +58,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary">
-                    Create Goal
+                    {{ _('Create Goal') }}
                 </button>
 
             </form>
@@ -66,7 +66,7 @@
         </div>
     </div>
 
-    <h4 class="mb-3">Your Goals</h4>
+    <h4 class="mb-3">{{ _('Your Goals') }}</h4>
 
     {% if goals %}
 
@@ -88,11 +88,11 @@
                             </h5>
 
                             <p class="mb-1">
-                                Saved: ₹{{ "%.2f"|format(goal.current) }}
+                                {{ _('Saved') }}: ₹{{ "%.2f"|format(goal.current) }}
                             </p>
 
                             <p class="mb-2">
-                                Target: ₹{{ "%.2f"|format(goal.target) }}
+                                {{ _('Target') }}: ₹{{ "%.2f"|format(goal.target) }}
                             </p>
 
                             <div class="progress mb-2" style="height: 20px;">
@@ -116,19 +116,19 @@
                             </div>
 
                             <p class="text-muted mb-2">
-                                Deadline: {{ goal.deadline.strftime("%d %b %Y") }}
+                                {{ _('Deadline') }}: {{ goal.deadline.strftime("%d %b %Y") }}
                             </p>
 
                             {% if goal.current >= goal.target %}
 
                                 <span class="badge bg-success">
-                                    Goal Achieved!
+                                    {{ _('Goal Achieved!') }}
                                 </span>
 
                             {% else %}
 
                                 <span class="badge bg-info text-dark">
-                                    In Progress
+                                    {{ _('In Progress') }}
                                 </span>
 
                             {% endif %}
@@ -146,8 +146,8 @@
     {% else %}
 
         <div class="alert alert-info">
-            You haven't created any savings goals yet.
-            Create your first goal above!
+            {{ _("You haven't created any savings goals yet.") }}
+            {{ _('Create your first goal above!') }}
         </div>
 
     {% endif %}
@@ -155,4 +155,4 @@
 </div>
 
 {% endblock %}
-
+```

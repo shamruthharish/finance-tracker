@@ -1,45 +1,41 @@
-
+```html
 {% extends "base.html" %}
 
-{% block title %}Budgets | Finance Tracker{% endblock %}
+{% block title %}{{ _('Monthly Budgets') }} | Finance Tracker{% endblock %}
 
 {% block content %}
 
-<h2>Monthly Budgets</h2>
+<h2>{{ _('Monthly Budgets') }}</h2>
+
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
         <p>{{ message }}</p>
     {% endfor %}
 {% endwith %}
+
 <a href="{{ url_for('budget.add_budget') }}">
-    + Add Budget
+    + {{ _('Add Budget') }}
 </a>
+
 {% if budgets %}
 
 <table border="1" cellpadding="10">
     <thead>
         <tr>
-            <th>Category</th>
-            <th>Month</th>
-            <th>Year</th>
-            <th>Budget Limit</th>
+            <th>{{ _('Category') }}</th>
+            <th>{{ _('Month') }}</th>
+            <th>{{ _('Year') }}</th>
+            <th>{{ _('Budget Limit') }}</th>
         </tr>
     </thead>
 
     <tbody>
         {% for budget in budgets %}
         <tr>
-            <td>{{ budget.category.name }}</td>
-
-            <td>
-                {{ budget.month }}
-            </td>
-
+            <td>{{ _(budget.category.name) }}</td>
+            <td>{{ budget.month }}</td>
             <td>{{ budget.year }}</td>
-
-            <td>
-                ₹{{ "%.2f"|format(budget.limit_amount) }}
-            </td>
+            <td>₹{{ "%.2f"|format(budget.limit_amount) }}</td>
         </tr>
         {% endfor %}
     </tbody>
@@ -47,9 +43,9 @@
 
 {% else %}
 
-<p>No budgets have been created yet.</p>
+<p>{{ _('No budgets have been created yet.') }}</p>
 
 {% endif %}
 
 {% endblock %}
-
+```
