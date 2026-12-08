@@ -5,7 +5,13 @@
 
 {% block content %}
 
-<h2>All Transactions</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>All Transactions</h2>
+    <a href="{{ url_for('transactions.add_transaction') }}"
+       class="btn btn-success">
+        + Add Transaction
+    </a>
+</div>
 
 <!-- Search and Filter Form -->
 <div class="card mb-4">
