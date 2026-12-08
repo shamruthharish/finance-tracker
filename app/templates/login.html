@@ -1,10 +1,10 @@
 
 {% extends "base.html" %}
 
-{% block title %}Login{% endblock %}
+{% block title %}{{ _('Login') }}{% endblock %}
 
 {% block content %}
-<h2>Login</h2>
+<h2>{{ _('Login') }}</h2>
 
 <form method="POST">
 
@@ -12,27 +12,27 @@
            name="csrf_token"
            value="{{ csrf_token() }}">
 
-    <label>Email</label>
+    <label>{{ _('Email') }}</label>
     <input type="email" name="email" required>
 
     <br><br>
 
-    <label>Password</label>
+    <label>{{ _('Password') }}</label>
     <input type="password" name="password" required>
 
     <br><br>
 
     <label>
         <input type="checkbox" name="remember">
-        Remember me
+        {{ _('Remember me') }}
     </label>
 
     <br><br>
 
-    <button type="submit">Login</button>
+    <button type="submit">{{ _('Login') }}</button>
 </form>
 
-<p>Don't have an account?
-    <a href="{{ url_for('auth.register') }}">Register</a>
+<p>{{ _('Don\'t have an account?') }}
+    <a href="{{ url_for('auth.register') }}">{{ _('Register') }}</a>
 </p>
 {% endblock %}

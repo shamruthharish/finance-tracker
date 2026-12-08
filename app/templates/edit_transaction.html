@@ -1,11 +1,10 @@
-
 {% extends "base.html" %}
 
-{% block title %}Edit Transaction | Finance Tracker{% endblock %}
+{% block title %}{{ _('Edit Transaction') }} | Finance Tracker{% endblock %}
 
 {% block content %}
 
-<h2>Edit Transaction #{{ transaction.id }}</h2>
+<h2>{{ _('Edit Transaction') }} #{{ transaction.id }}</h2>
 
 {% if error %}
     <p style="color: red;">{{ error }}</p>
@@ -20,7 +19,7 @@
     >
 
     <div>
-        <label for="amount">Amount</label><br>
+        <label for="amount">{{ _('Amount') }}</label><br>
         <input
             type="number"
             id="amount"
@@ -35,7 +34,7 @@
     <br>
 
     <div>
-        <label for="category_id">Category</label><br>
+        <label for="category_id">{{ _('Category') }}</label><br>
         <select id="category_id" name="category_id" required>
             {% for category in categories %}
                 <option
@@ -53,7 +52,7 @@
     <br>
 
     <div>
-        <label for="description">Description</label><br>
+        <label for="description">{{ _('Description') }}</label><br>
         <input
             type="text"
             id="description"
@@ -67,7 +66,7 @@
     <br>
 
     <div>
-        <label for="transaction_date">Date</label><br>
+        <label for="transaction_date">{{ _('Date') }}</label><br>
         <input
             type="date"
             id="transaction_date"
@@ -80,16 +79,16 @@
     <br>
 
     <div>
-        <label for="type">Transaction Type</label><br>
+        <label for="type">{{ _('Transaction Type') }}</label><br>
         <select id="type" name="type" required>
             <option value="income"
                 {% if form_data.get('type') == 'income' %}selected{% endif %}>
-                Income
+                {{ _('Income') }}
             </option>
 
             <option value="expense"
                 {% if form_data.get('type') == 'expense' %}selected{% endif %}>
-                Expense
+                {{ _('Expense') }}
             </option>
         </select>
     </div>
@@ -97,10 +96,10 @@
     <br>
 
     <div>
-        <label for="savings_goal_id">Savings Goal (Optional)</label><br>
+        <label for="savings_goal_id">{{ _('Savings Goal (Optional)') }}</label><br>
 
         <select id="savings_goal_id" name="savings_goal_id">
-            <option value="">No Savings Goal</option>
+            <option value="">{{ _('No Savings Goal') }}</option>
 
             {% for goal in goals %}
                 <option
@@ -115,20 +114,20 @@
         </select>
 
         <small>
-            Only income transactions can contribute to savings goals.
+            {{ _('Only income transactions can contribute to savings goals.') }}
         </small>
     </div>
 
     <br>
 
-    <button type="submit">Update Transaction</button>
+    <button type="submit">{{ _('Update Transaction') }}</button>
 
 </form>
 
 <br>
 
 <a href="{{ url_for('transactions.list_transactions') }}">
-    Cancel
+    {{ _('Cancel') }}
 </a>
 
 {% endblock %}

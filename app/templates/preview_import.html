@@ -1,17 +1,17 @@
 
 {% extends "base.html" %}
 
-{% block title %}Preview Import{% endblock %}
+{% block title %}{{ _('Preview Import') }}{% endblock %}
 
 {% block content %}
 
 <div class="container mt-4">
 
-    <h2>Preview Transactions</h2>
+    <h2>{{ _('Preview Transactions') }}</h2>
 
     <div class="alert alert-info">
-        Found {{ total }} valid transactions.
-        Showing the first {{ preview|length }} rows.
+        Found {{ total }} {{ _('valid transactions.') }}
+        {{ _('Showing the first') }} {{ preview|length }} {{ _('rows.') }}
     </div>
 
     <div class="table-responsive">
@@ -20,11 +20,11 @@
 
             <thead class="table-dark">
                 <tr>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Category ID</th>
-                    <th>Description</th>
-                    <th>Type</th>
+                    <th>{{ _('Date') }}</th>
+                    <th>{{ _('Amount') }}</th>
+                    <th>{{ _('Category ID') }}</th>
+                    <th>{{ _('Description') }}</th>
+                    <th>{{ _('Type') }}</th>
                 </tr>
             </thead>
 
@@ -59,7 +59,7 @@
 
             <button type="submit"
                     class="btn btn-success">
-                Confirm Import ({{ total }})
+                {{ _('Confirm Import') }} ({{ total }})
             </button>
 
             <a href="{{ url_for('file_operations.import_transactions') }}"

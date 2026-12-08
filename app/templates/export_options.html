@@ -1,19 +1,19 @@
 
 {% extends "base.html" %}
 
-{% block title %}Export Transactions{% endblock %}
+{% block title %}{{ _('Export Transactions') }}{% endblock %}
 
 {% block content %}
 
 <div class="container mt-4">
 
-    <h2>Export Transactions</h2>
+    <h2>{{ _('Export Transactions') }}</h2>
 
     <form method="GET"
           action="{{ url_for('file_operations.export_transactions') }}">
 
         <div class="mb-3">
-            <label class="form-label">Start Date</label>
+            <label class="form-label">{{ _('Start Date') }}</label>
 
             <input type="date"
                    name="start_date"
@@ -21,7 +21,7 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">End Date</label>
+            <label class="form-label">{{ _('End Date') }}</label>
 
             <input type="date"
                    name="end_date"
@@ -29,12 +29,12 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Category</label>
+            <label class="form-label">{{ _('Category') }}</label>
 
             <select name="category_id"
                     class="form-select">
 
-                <option value="">All Categories</option>
+                <option value="">{{ _('All Categories') }}</option>
 
                 {% for category in categories %}
 
@@ -49,13 +49,13 @@
 
         <button type="submit"
                 class="btn btn-primary">
-            Download CSV
+            {{ _('Download CSV') }}
         </button>
 
         <button type="submit"
                 class="btn btn-danger"
                 formaction="{{ url_for('file_operations.export_pdf') }}">
-            Download PDF
+            {{ _('Download PDF') }}
         </button>
 
     </form>

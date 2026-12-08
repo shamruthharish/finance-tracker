@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 13:27+0530\n"
+"POT-Creation-Date: 2026-12-08 14:45+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,113 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#: app/templates/add_transaction.html:3 app/templates/transactions.html:12
+msgid "Add Transaction"
+msgstr ""
+
+#: app/templates/add_transaction.html:7
+msgid "Add New Transaction"
+msgstr ""
+
+#: app/templates/add_transaction.html:14
+msgid "No categories available. Add categories before creating transactions."
+msgstr ""
+
+#: app/templates/add_transaction.html:22 app/templates/edit_transaction.html:22
+#: app/templates/preview_import.html:24 app/templates/transactions.html:93
+msgid "Amount"
+msgstr ""
+
+#: app/templates/add_transaction.html:37 app/templates/budgets.html:25
+#: app/templates/edit_transaction.html:37 app/templates/export_options.html:32
+#: app/templates/transactions.html:33 app/templates/transactions.html:94
+msgid "Category"
+msgstr ""
+
+#: app/templates/add_transaction.html:39
+msgid "Select Category"
+msgstr ""
+
+#: app/templates/add_transaction.html:57 app/templates/edit_transaction.html:55
+#: app/templates/preview_import.html:26 app/templates/transactions.html:95
+msgid "Description"
+msgstr ""
+
+#: app/templates/add_transaction.html:71 app/templates/edit_transaction.html:69
+#: app/templates/preview_import.html:23 app/templates/transactions.html:96
+msgid "Date"
+msgstr ""
+
+#: app/templates/add_transaction.html:84 app/templates/edit_transaction.html:82
+msgid "Transaction Type"
+msgstr ""
+
+#: app/templates/add_transaction.html:86
+msgid "Select Type"
+msgstr ""
+
+#: app/templates/add_transaction.html:90 app/templates/edit_transaction.html:86
+msgid "Income"
+msgstr ""
+
+#: app/templates/add_transaction.html:95 app/templates/edit_transaction.html:91
+msgid "Expense"
+msgstr ""
+
+#: app/templates/add_transaction.html:103
+#: app/templates/edit_transaction.html:99
+msgid "Savings Goal (Optional)"
+msgstr ""
+
+#: app/templates/add_transaction.html:106
+#: app/templates/edit_transaction.html:102
+msgid "No Savings Goal"
+msgstr ""
+
+#: app/templates/add_transaction.html:121
+msgid "Select a goal to record this income as a savings contribution."
+msgstr ""
+
+#: app/templates/add_transaction.html:129
+msgid "Recurring Transaction"
+msgstr ""
+
+#: app/templates/add_transaction.html:139
+msgid "Make this a recurring transaction"
+msgstr ""
+
+#: app/templates/add_transaction.html:148
+msgid "Repeat Frequency"
+msgstr ""
+
+#: app/templates/add_transaction.html:151
+msgid "Select Frequency"
+msgstr ""
+
+#: app/templates/add_transaction.html:155
+msgid "Daily"
+msgstr ""
+
+#: app/templates/add_transaction.html:160
+msgid "Weekly"
+msgstr ""
+
+#: app/templates/add_transaction.html:165
+msgid "Monthly"
+msgstr ""
+
+#: app/templates/add_transaction.html:173
+msgid "End Date (Optional)"
+msgstr ""
+
+#: app/templates/add_transaction.html:186
+msgid "Save Transaction"
+msgstr ""
+
+#: app/templates/add_transaction.html:212 app/templates/import.html:59
+msgid "Back to Transactions"
+msgstr ""
 
 #: app/templates/base.html:31
 msgid "Workspace"
@@ -77,7 +184,9 @@ msgstr ""
 msgid "Welcome"
 msgstr ""
 
-#: app/templates/base.html:150
+#: app/templates/base.html:150 app/templates/login.html:4
+#: app/templates/login.html:7 app/templates/login.html:32
+#: app/templates/register.html:32
 msgid "Login"
 msgstr ""
 
@@ -95,11 +204,6 @@ msgstr ""
 
 #: app/templates/budgets.html:17
 msgid "Add Budget"
-msgstr ""
-
-#: app/templates/budgets.html:25 app/templates/transactions.html:33
-#: app/templates/transactions.html:94
-msgid "Category"
 msgstr ""
 
 #: app/templates/budgets.html:26
@@ -132,6 +236,46 @@ msgstr ""
 
 #: app/templates/dashboard.html:74
 msgid "Monthly Expenses (₹)"
+msgstr ""
+
+#: app/templates/edit_transaction.html:3 app/templates/edit_transaction.html:7
+msgid "Edit Transaction"
+msgstr ""
+
+#: app/templates/edit_transaction.html:117
+msgid "Only income transactions can contribute to savings goals."
+msgstr ""
+
+#: app/templates/edit_transaction.html:123
+msgid "Update Transaction"
+msgstr ""
+
+#: app/templates/edit_transaction.html:130
+msgid "Cancel"
+msgstr ""
+
+#: app/templates/export_options.html:4 app/templates/export_options.html:10
+msgid "Export Transactions"
+msgstr ""
+
+#: app/templates/export_options.html:16
+msgid "Start Date"
+msgstr ""
+
+#: app/templates/export_options.html:24
+msgid "End Date"
+msgstr ""
+
+#: app/templates/export_options.html:37 app/templates/transactions.html:35
+msgid "All Categories"
+msgstr ""
+
+#: app/templates/export_options.html:52
+msgid "Download CSV"
+msgstr ""
+
+#: app/templates/export_options.html:58
+msgid "Download PDF"
 msgstr ""
 
 #: app/templates/goals.html:10
@@ -190,12 +334,93 @@ msgstr ""
 msgid "Create your first goal above!"
 msgstr ""
 
-#: app/templates/transactions.html:9
-msgid "All Transactions"
+#: app/templates/import.html:4 app/templates/import.html:10
+msgid "Import Transactions"
 msgstr ""
 
-#: app/templates/transactions.html:12
-msgid "Add Transaction"
+#: app/templates/import.html:12
+msgid "Upload your transaction CSV file."
+msgstr ""
+
+#: app/templates/import.html:16
+msgid "Import errors:"
+msgstr ""
+
+#: app/templates/import.html:37
+msgid "Select CSV File"
+msgstr ""
+
+#: app/templates/import.html:50
+msgid "Upload and Preview"
+msgstr ""
+
+#: app/templates/login.html:15 app/templates/register.html:18
+msgid "Email"
+msgstr ""
+
+#: app/templates/login.html:20 app/templates/register.html:23
+msgid "Password"
+msgstr ""
+
+#: app/templates/login.html:27
+msgid "Remember me"
+msgstr ""
+
+#: app/templates/login.html:35
+msgid "Don't have an account?"
+msgstr ""
+
+#: app/templates/login.html:36 app/templates/register.html:4
+#: app/templates/register.html:28
+msgid "Register"
+msgstr ""
+
+#: app/templates/preview_import.html:4
+msgid "Preview Import"
+msgstr ""
+
+#: app/templates/preview_import.html:10
+msgid "Preview Transactions"
+msgstr ""
+
+#: app/templates/preview_import.html:13
+msgid "valid transactions."
+msgstr ""
+
+#: app/templates/preview_import.html:14
+msgid "Showing the first"
+msgstr ""
+
+#: app/templates/preview_import.html:14
+msgid "rows."
+msgstr ""
+
+#: app/templates/preview_import.html:25
+msgid "Category ID"
+msgstr ""
+
+#: app/templates/preview_import.html:27 app/templates/transactions.html:97
+msgid "Type"
+msgstr ""
+
+#: app/templates/preview_import.html:62
+msgid "Confirm Import"
+msgstr ""
+
+#: app/templates/register.html:7
+msgid "Create Account"
+msgstr ""
+
+#: app/templates/register.html:13
+msgid "Username"
+msgstr ""
+
+#: app/templates/register.html:31
+msgid "Already have an account?"
+msgstr ""
+
+#: app/templates/transactions.html:9
+msgid "All Transactions"
 msgstr ""
 
 #: app/templates/transactions.html:22
@@ -204,10 +429,6 @@ msgstr ""
 
 #: app/templates/transactions.html:27
 msgid "Search description..."
-msgstr ""
-
-#: app/templates/transactions.html:35
-msgid "All Categories"
 msgstr ""
 
 #: app/templates/transactions.html:50
@@ -228,22 +449,6 @@ msgstr ""
 
 #: app/templates/transactions.html:92
 msgid "ID"
-msgstr ""
-
-#: app/templates/transactions.html:93
-msgid "Amount"
-msgstr ""
-
-#: app/templates/transactions.html:95
-msgid "Description"
-msgstr ""
-
-#: app/templates/transactions.html:96
-msgid "Date"
-msgstr ""
-
-#: app/templates/transactions.html:97
-msgid "Type"
 msgstr ""
 
 #: app/templates/transactions.html:98

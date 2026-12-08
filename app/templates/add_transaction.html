@@ -1,18 +1,17 @@
-
 {% extends "base.html" %}
 
-{% block title %}Add Transaction | Finance Tracker{% endblock %}
+{% block title %}{{ _('Add Transaction') }} | Finance Tracker{% endblock %}
 
 {% block content %}
 
-<h2>Add New Transaction</h2>
+<h2>{{ _('Add New Transaction') }}</h2>
 
 {% if error %}
     <p style="color: red;">{{ error }}</p>
 {% endif %}
 
 {% if not categories %}
-    <p>No categories available. Add categories before creating transactions.</p>
+    <p>{{ _('No categories available. Add categories before creating transactions.') }}</p>
 {% else %}
 
 <form method="POST" action="{{ url_for('transactions.add_transaction') }}">
@@ -20,7 +19,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div>
-        <label for="amount">Amount</label><br>
+        <label for="amount">{{ _('Amount') }}</label><br>
         <input
             type="number"
             id="amount"
@@ -35,9 +34,9 @@
     <br>
 
     <div>
-        <label for="category_id">Category</label><br>
+        <label for="category_id">{{ _('Category') }}</label><br>
         <select id="category_id" name="category_id" required>
-            <option value="">Select Category</option>
+            <option value="">{{ _('Select Category') }}</option>
 
             {% for category in categories %}
                 <option
@@ -55,7 +54,7 @@
     <br>
 
     <div>
-        <label for="description">Description</label><br>
+        <label for="description">{{ _('Description') }}</label><br>
         <input
             type="text"
             id="description"
@@ -69,7 +68,7 @@
     <br>
 
     <div>
-        <label for="transaction_date">Date</label><br>
+        <label for="transaction_date">{{ _('Date') }}</label><br>
         <input
             type="date"
             id="transaction_date"
@@ -82,18 +81,18 @@
     <br>
 
     <div>
-        <label for="type">Transaction Type</label><br>
+        <label for="type">{{ _('Transaction Type') }}</label><br>
         <select id="type" name="type" required>
-            <option value="">Select Type</option>
+            <option value="">{{ _('Select Type') }}</option>
 
             <option value="income"
                 {% if form_data.get('type') == 'income' %}selected{% endif %}>
-                Income
+                {{ _('Income') }}
             </option>
 
             <option value="expense"
                 {% if form_data.get('type') == 'expense' %}selected{% endif %}>
-                Expense
+                {{ _('Expense') }}
             </option>
         </select>
     </div>
@@ -101,10 +100,10 @@
     <br>
 
     <div>
-        <label for="savings_goal_id">Savings Goal (Optional)</label><br>
+        <label for="savings_goal_id">{{ _('Savings Goal (Optional)') }}</label><br>
 
         <select id="savings_goal_id" name="savings_goal_id">
-            <option value="">No Savings Goal</option>
+            <option value="">{{ _('No Savings Goal') }}</option>
 
             {% for goal in goals %}
                 <option
@@ -119,7 +118,7 @@
         </select>
 
         <small>
-            Select a goal to record this income as a savings contribution.
+            {{ _('Select a goal to record this income as a savings contribution.') }}
         </small>
     </div>
 
@@ -127,7 +126,7 @@
 
     <hr>
 
-    <h3>Recurring Transaction</h3>
+    <h3>{{ _('Recurring Transaction') }}</h3>
 
     <div>
         <input
@@ -137,7 +136,7 @@
             {% if form_data.get('is_recurring') == 'on' %}checked{% endif %}
         >
         <label for="is_recurring">
-            Make this a recurring transaction
+            {{ _('Make this a recurring transaction') }}
         </label>
     </div>
 
@@ -146,24 +145,24 @@
     <div id="recurring_options" style="display: none;">
 
         <div>
-            <label for="frequency">Repeat Frequency</label><br>
+            <label for="frequency">{{ _('Repeat Frequency') }}</label><br>
 
             <select id="frequency" name="frequency">
-                <option value="">Select Frequency</option>
+                <option value="">{{ _('Select Frequency') }}</option>
 
                 <option value="daily"
                     {% if form_data.get('frequency') == 'daily' %}selected{% endif %}>
-                    Daily
+                    {{ _('Daily') }}
                 </option>
 
                 <option value="weekly"
                     {% if form_data.get('frequency') == 'weekly' %}selected{% endif %}>
-                    Weekly
+                    {{ _('Weekly') }}
                 </option>
 
                 <option value="monthly"
                     {% if form_data.get('frequency') == 'monthly' %}selected{% endif %}>
-                    Monthly
+                    {{ _('Monthly') }}
                 </option>
             </select>
         </div>
@@ -171,7 +170,7 @@
         <br>
 
         <div>
-            <label for="end_date">End Date (Optional)</label><br>
+            <label for="end_date">{{ _('End Date (Optional)') }}</label><br>
             <input
                 type="date"
                 id="end_date"
@@ -184,7 +183,7 @@
 
     <br>
 
-    <button type="submit">Save Transaction</button>
+    <button type="submit">{{ _('Save Transaction') }}</button>
 
 </form>
 
@@ -210,7 +209,7 @@
 <br>
 
 <a href="{{ url_for('transactions.list_transactions') }}">
-    Back to Transactions
+    {{ _('Back to Transactions') }}
 </a>
 
 {% endblock %}
