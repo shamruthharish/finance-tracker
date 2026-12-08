@@ -556,3 +556,39 @@ msgstr "பரிவர்த்தனைகள் எதுவும் கி�
 
 #~ msgid "salary"
 #~ msgstr "சம்பளம்"
+
+msgid "Salary"
+msgstr "சம்பளம்"
+
+msgid "Travel"
+msgstr "பயணம்"
+
+msgid "Auto fare"
+msgstr "ஆட்டோ கட்டணம்"
+
+msgid "Extra income"
+msgstr "கூடுதல் வருமானம்"
+
+msgid "Bus ticket"
+msgstr "பேருந்து டிக்கெட்"
+
+msgid "Monthly salary"
+msgstr "மாதச் சம்பளம்"
+
+msgid "Monthly Salary"
+msgstr "மாதச் சம்பளம்"
+
+msgid "Lunch"
+msgstr "மதிய உணவு"
+
+msgid "Clothes"
+msgstr "ஆடைகள்"
+
+msgid "Food"
+msgstr "உணவு"
+
+msgid "Shopping"
+msgstr "ஷாப்பிங்"
+
+msgid "Entertainment"
+msgstr "பொழுதுபோக்கு"

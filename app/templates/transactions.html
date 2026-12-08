@@ -107,7 +107,7 @@
             <td>{{ _(transaction.category.name) }}</td>
             <td>{{ transaction.description }}</td>
             <td>{{ format_date(transaction.transaction_date, format='medium') }}</td>
-            <td>{{ transaction.type }}</td>
+            <td>{{ _(transaction.type|title) }}</td>
 
             <td>
                 <a href="{{ url_for(
